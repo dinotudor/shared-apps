@@ -15,13 +15,13 @@ export const DEFAULT_DISH_SORT: DishSort = "mostCooked";
 export type DishListQuery = { search: string; sort: DishSort };
 
 /**
- * GLOSSARY: Times cooked, Score, Family average and Fed up (brief 3.2), as a dish card
+ * GLOSSARY: Times cooked, Score, Average score and Fed up (brief 3.2), as a dish card
  * shows them. The API doesn't return these yet: #22 adds them.
  */
 export type DishRatings = {
   timesCooked: number;
-  /** GLOSSARY: Family average. Null when no member has scored the dish. */
-  familyAverage: number | null;
+  /** GLOSSARY: Average score. Null when no member has scored the dish. */
+  averageScore: number | null;
   /** The viewer's Score, 0 to 10. Null when they haven't scored the dish. */
   viewerScore: number | null;
   /** Names of the members who are Fed up with the dish now. */

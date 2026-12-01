@@ -108,8 +108,10 @@
     "New · not cooked yet": "",
     "Cooked $1×": "",
     "no scores yet": "",
-    "family $1": "",
+    "everyone $1": "",
     "you $1": "",
-    "$1 is fed up": ""
+    "$1 is fed up": "",
+    "you –": "",
+    "you haven't scored it": ""
   }
 }

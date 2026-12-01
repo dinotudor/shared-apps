@@ -108,8 +108,10 @@
     "New · not cooked yet": "Novo · ainda não feito",
     "Cooked $1×": "Feito $1×",
     "no scores yet": "ainda sem notas",
-    "family $1": "família $1",
+    "everyone $1": "todos $1",
     "you $1": "você $1",
-    "$1 is fed up": "$1 enjoou"
+    "$1 is fed up": "$1 enjoou",
+    "you –": "você –",
+    "you haven't scored it": "você ainda não deu nota"
   }
 }

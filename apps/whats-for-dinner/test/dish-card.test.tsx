@@ -7,7 +7,7 @@ const moqueca: DishListItem = { id: "d1", name: "Moqueca", ratings: null, photoU
 
 const rated = (ratings: Partial<DishRatings>): DishListItem => ({
   ...moqueca,
-  ratings: { timesCooked: 3, familyAverage: 6.5, viewerScore: 7, fedUp: [], ...ratings },
+  ratings: { timesCooked: 3, averageScore: 6.5, viewerScore: 7, fedUp: [], ...ratings },
 });
 
 const renderCard = async (dish: DishListItem) => {
@@ -20,6 +20,25 @@ const renderCard = async (dish: DishListItem) => {
 
 const text = (element: Element | null | undefined) =>
   element?.textContent.replace(/\s+/g, " ").trim();
+
+/** The element's text with the parts matching `selector` left out. */
+const textWithout = (element: Element | null | undefined, selector: string) => {
+  if (!element) return undefined;
+  // A clone of an element is an element; the test DOM has no global Element to check with.
+  const copy = element.cloneNode(true) as Element;
+  copy.querySelectorAll(selector).forEach((part) => {
+    part.remove();
+  });
+  return text(copy);
+};
+
+/** What a sighted user reads: the text without the parts only screen readers get. */
+const visibleText = (element: Element | null | undefined) =>
+  textWithout(element, ".visually-hidden");
+
+/** What a screen reader reads: the text without the parts hidden from it. */
+const spokenText = (element: Element | null | undefined) =>
+  textWithout(element, '[aria-hidden="true"]');
 
 describe("DishCard", () => {
   it("links to the dish, named by the dish's name", async () => {
@@ -52,29 +71,32 @@ describe("DishCard", () => {
     expect(link.querySelector(".dish-card__face")).toBeFalsy();
   });
 
-  it("shows times cooked, the family average and the viewer's score", async () => {
-    const link = await renderCard(rated({ timesCooked: 11, familyAverage: 8.9, viewerScore: 9 }));
+  it("shows times cooked, the average score and the viewer's score", async () => {
+    const link = await renderCard(rated({ timesCooked: 11, averageScore: 8.9, viewerScore: 9 }));
 
-    expect(text(link.querySelector(".dish-card__meta"))).toBe("Cooked 11× · family 8.9 · you 9");
+    expect(text(link.querySelector(".dish-card__meta"))).toBe("Cooked 11× · everyone 8.9 · you 9");
   });
 
   it("shows a dash for the viewer's score when they haven't scored the dish", async () => {
     const link = await renderCard(rated({ viewerScore: null }));
 
-    expect(text(link.querySelector(".dish-card__meta"))).toBe("Cooked 3× · family 6.5 · you –");
+    const meta = link.querySelector(".dish-card__meta");
+    expect(visibleText(meta)).toBe("Cooked 3× · everyone 6.5 · you –");
+    // A screen reader would read the lone dash as "dash", or skip it.
+    expect(spokenText(meta)).toBe("Cooked 3× · everyone 6.5 · you haven't scored it");
   });
 
-  it("says so when the family hasn't scored a cooked dish", async () => {
-    const link = await renderCard(rated({ familyAverage: null, viewerScore: null }));
+  it("says so when nobody has scored a cooked dish", async () => {
+    const link = await renderCard(rated({ averageScore: null, viewerScore: null }));
 
-    expect(text(link.querySelector(".dish-card__meta"))).toBe("Cooked 3× · no scores yet · you –");
+    expect(visibleText(link.querySelector(".dish-card__meta"))).toBe(
+      "Cooked 3× · no scores yet · you –",
+    );
     expect(link.querySelector(".dish-card__face")).toBeFalsy();
   });
 
   it("calls a dish nobody has cooked new, with the 🆕 face", async () => {
-    const link = await renderCard(
-      rated({ timesCooked: 0, familyAverage: null, viewerScore: null }),
-    );
+    const link = await renderCard(rated({ timesCooked: 0, averageScore: null, viewerScore: null }));
 
     expect(text(link.querySelector(".dish-card__meta"))).toBe("New · not cooked yet");
     const face = link.querySelector(".dish-card__face");
@@ -89,8 +111,8 @@ describe("DishCard", () => {
     [4.5, "😐"],
     [7.4, "😐"],
     [7.5, "😍"],
-  ])("shows the emoji for a family average of %d", async (familyAverage, emoji) => {
-    const link = await renderCard(rated({ familyAverage }));
+  ])("shows the emoji for an average score of %d", async (averageScore, emoji) => {
+    const link = await renderCard(rated({ averageScore }));
 
     const face = link.querySelector(".dish-card__face");
     expect(text(face)).toBe(emoji);

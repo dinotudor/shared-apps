@@ -20,24 +20,37 @@ const formatAverage = (value: number, locale: string): string =>
   );
 
 /**
- * The line under the name, such as "Cooked 11× · family 8.9 · you 9". The separator is the
- * same in every language, so the translated parts are joined rather than one long key.
+ * The line under the name, such as "Cooked 11× · everyone 8.9 · you 9". The separator is
+ * the same in every language, so the translated parts are joined rather than one long key.
  */
-const ratingsLine = (ratings: DishRatings, locale: string): string => {
-  if (ratings.timesCooked === 0) return _`New · not cooked yet`;
-  const family =
-    ratings.familyAverage === null
+const RatingsLine = component$<{ ratings: DishRatings; locale: string }>(({ ratings, locale }) => {
+  if (ratings.timesCooked === 0) return <>{_`New · not cooked yet`}</>;
+  const everyone =
+    ratings.averageScore === null
       ? _`no scores yet`
-      : _`family ${formatAverage(ratings.familyAverage, locale)}`;
-  // The wireframe shows "you –" until the viewer scores the dish.
-  const viewer = _`you ${ratings.viewerScore ?? "–"}`;
-  return [_`Cooked ${ratings.timesCooked}×`, family, viewer].join(" · ");
-};
+      : _`everyone ${formatAverage(ratings.averageScore, locale)}`;
+  return (
+    <>
+      {[_`Cooked ${ratings.timesCooked}×`, everyone].join(" · ")}
+      {" · "}
+      {ratings.viewerScore === null ? (
+        // The wireframe shows "you –", but a screen reader reads a lone dash as "dash"
+        // or skips it, so it hears words instead.
+        <>
+          <span aria-hidden="true">{_`you –`}</span>
+          <span class="visually-hidden">{_`you haven't scored it`}</span>
+        </>
+      ) : (
+        _`you ${ratings.viewerScore}`
+      )}
+    </>
+  );
+});
 
 /** The emoji at the card's end: 🆕 for a dish nobody has cooked, else the average's band. */
 const faceFor = (ratings: DishRatings): string | null => {
   if (ratings.timesCooked === 0) return "🆕";
-  return ratings.familyAverage === null ? null : scoreEmoji(ratings.familyAverage);
+  return ratings.averageScore === null ? null : scoreEmoji(ratings.averageScore);
 };
 
 /**
@@ -60,7 +73,11 @@ export const DishCard = component$<DishCardProps>(({ dish, link }) => {
       </span>
       <span class="dish-card__body">
         <span class="dish-card__name">{dish.name}</span>
-        {ratings && <span class="dish-card__meta">{ratingsLine(ratings, locale)}</span>}
+        {ratings && (
+          <span class="dish-card__meta">
+            <RatingsLine ratings={ratings} locale={locale} />
+          </span>
+        )}
         {ratings?.fedUp.map((name) => (
           <span key={name} class="dish-card__fed-up">
             <span aria-hidden="true">🤢 </span>
