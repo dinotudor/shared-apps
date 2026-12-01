@@ -1,6 +1,6 @@
 # 0001. Design system package: Qwik components from source, plain CSS, TS tokens
 
-- Status: accepted
+- Status: accepted. Decision 2 amended by ADR 0011: each component imports its own CSS Module, and styles.css keeps only fonts, tokens and base rules.
 - Date: 2026-11-16
 - Issue: #18
 
