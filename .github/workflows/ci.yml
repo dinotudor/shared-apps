@@ -18,7 +18,7 @@ jobs:
           cache: true
           install: false
       # Plain node: pnpm scripts install first, and this must run before any install.
-      - run: node scripts/check-dependency-sources.mjs
+      - run: node scripts/checkDependencySources.mjs
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
