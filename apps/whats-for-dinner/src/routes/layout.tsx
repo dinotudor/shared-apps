@@ -3,7 +3,7 @@ import { Form, Link, routeAction$, routeLoader$, useLocation } from "@qwik.dev/r
 import type { RequestHandler } from "@qwik.dev/router";
 import { _ } from "compiled-i18n";
 import { Avatar, Button, Logo, OfflineNotice } from "@shared-apps/design-system";
-import { AppNav } from "../components/app-nav.tsx";
+import { AppNav } from "../components/AppNav.tsx";
 import { useConnectionProvider } from "../connection.ts";
 import { signOut } from "../server/auth.ts";
 import { requireViewer, SIGN_IN_PATH, viewerFrom } from "../server/guard.ts";

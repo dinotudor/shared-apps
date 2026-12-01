@@ -3,8 +3,8 @@ import type { Server, ServerResponse } from "node:http";
 import { Socket } from "node:net";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRequestListener, shutDown } from "../src/server/node-server.ts";
-import type { Middleware } from "../src/server/node-server.ts";
+import { createRequestListener, shutDown } from "../src/server/nodeServer.ts";
+import type { Middleware } from "../src/server/nodeServer.ts";
 
 type Next = (error?: unknown) => void;
 

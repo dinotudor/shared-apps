@@ -3,7 +3,7 @@ import { createQwikRouter } from "@qwik.dev/router/middleware/node";
 import render from "./entry.ssr.tsx";
 import { ConfigError, parseServerConfig } from "./server/config.ts";
 import type { ServerConfig } from "./server/config.ts";
-import { createRequestListener, shutDown } from "./server/node-server.ts";
+import { createRequestListener, shutDown } from "./server/nodeServer.ts";
 
 const loadConfig = (): ServerConfig => {
   try {

@@ -1,6 +1,6 @@
 import { createDOM } from "@qwik.dev/core/testing";
 import { describe, expect, it } from "vitest";
-import { DishesView } from "../src/components/dishes-view.tsx";
+import { DishesView } from "../src/components/DishesView.tsx";
 import type { DishesPage, DishListItem } from "../src/dishes/model.ts";
 
 const dish = (id: string, name: string): DishListItem => ({

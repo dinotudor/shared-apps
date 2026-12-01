@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { passCookiesOn } from "../src/server/cookies.ts";
-import { fakeCookie } from "./fake-cookie.ts";
+import { fakeCookie } from "./fakeCookie.ts";
 
 const responseSetting = (...cookies: string[]) => {
   const headers = new Headers();

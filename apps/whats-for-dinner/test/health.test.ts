@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ApiClient } from "../src/server/api.ts";
-import { ApiHealth } from "../src/api-health.ts";
+import { ApiHealth } from "../src/apiHealth.ts";
 import { getApiHealth } from "../src/server/health.ts";
 
 // A mocked tRPC client with only the procedure the loader uses.

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RequestEventBase } from "@qwik.dev/router";
 import { apiFor } from "../src/server/api.ts";
-import { fakeCookie } from "./fake-cookie.ts";
+import { fakeCookie } from "./fakeCookie.ts";
 
 // Only the parts of the request event that apiFor reads.
 const eventWith = (

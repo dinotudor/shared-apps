@@ -2,7 +2,7 @@ import { $, component$ } from "@qwik.dev/core";
 import { Link, routeLoader$, useLocation, useNavigate } from "@qwik.dev/router";
 import type { DocumentHead } from "@qwik.dev/router";
 import { _ } from "compiled-i18n";
-import { DishesView } from "../../components/dishes-view.tsx";
+import { DishesView } from "../../components/DishesView.tsx";
 import type { DishListQuery } from "../../dishes/model.ts";
 import { dishesHref } from "../../dishes/paths.ts";
 import { apiFor } from "../../server/api.ts";

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RequestEventBase } from "@qwik.dev/router";
 import { safeNext, signOut, startGoogleSignIn } from "../src/server/auth.ts";
-import { fakeCookie } from "./fake-cookie.ts";
+import { fakeCookie } from "./fakeCookie.ts";
 
 const GOOGLE_URL = "https://accounts.google.com/o/oauth2/v2/auth?state=abc";
 

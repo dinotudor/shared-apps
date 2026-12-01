@@ -1,6 +1,6 @@
 import { createDOM } from "@qwik.dev/core/testing";
 import { describe, expect, it } from "vitest";
-import { AppNav } from "../src/components/app-nav.tsx";
+import { AppNav } from "../src/components/AppNav.tsx";
 
 const renderNav = async (pathname: string) => {
   const dom = await createDOM();

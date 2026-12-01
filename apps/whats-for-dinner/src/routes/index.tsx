@@ -3,7 +3,7 @@ import { routeLoader$ } from "@qwik.dev/router";
 import type { DocumentHead } from "@qwik.dev/router";
 import { _ } from "compiled-i18n";
 import { Alert, Card, Icon } from "@shared-apps/design-system";
-import { ApiHealth } from "../api-health.ts";
+import { ApiHealth } from "../apiHealth.ts";
 import { apiFor } from "../server/api.ts";
 import { getApiHealth } from "../server/health.ts";
 

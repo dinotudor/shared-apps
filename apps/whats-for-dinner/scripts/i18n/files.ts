@@ -2,7 +2,7 @@ import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Locale } from "../../src/i18n/locale.ts";
 import type { LocaleFile, Plural, Translation } from "./check.ts";
-import { keysInSource } from "./source-keys.ts";
+import { keysInSource } from "./sourceKeys.ts";
 
 /** The app's folder. The scripts run from anywhere through `pnpm --filter`. */
 export const APP_DIR = resolve(import.meta.dirname, "../..");

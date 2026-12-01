@@ -6,7 +6,7 @@
     "jsxImportSource": "@qwik.dev/core",
     "types": ["node", "vite/client"],
     "paths": {
-      "compiled-i18n": ["./types/compiled-i18n.d.ts"]
+      "compiled-i18n": ["./types/compiledI18n.d.ts"]
     }
   },
   "include": ["src", "test", "adapters", "scripts", "types", "*.ts"]

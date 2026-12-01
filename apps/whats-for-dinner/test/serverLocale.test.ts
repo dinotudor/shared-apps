@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@qwik.dev/router";
 import { applyLocale, LOCALE_COOKIE } from "../src/server/locale.ts";
-import { fakeCookie } from "./fake-cookie.ts";
+import { fakeCookie } from "./fakeCookie.ts";
 
 // Only the parts of the request event applyLocale uses.
 const eventFor = (

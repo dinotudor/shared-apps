@@ -1,7 +1,7 @@
 import { _ } from "compiled-i18n";
 import { describe, expectTypeOf, it } from "vitest";
 
-// Checked by `pnpm typecheck`: our own declaration of `_` (types/compiled-i18n.d.ts)
+// Checked by `pnpm typecheck`: our own declaration of `_` (types/compiledI18n.d.ts)
 // replaces the package's, which is `any` under skipLibCheck.
 describe("the _ tag", () => {
   it("returns a string", () => {

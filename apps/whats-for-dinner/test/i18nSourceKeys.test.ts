@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keysInSource } from "../scripts/i18n/source-keys.ts";
+import { keysInSource } from "../scripts/i18n/sourceKeys.ts";
 
 const keys = (code: string) => [...keysInSource(code, "file.tsx")];
 
