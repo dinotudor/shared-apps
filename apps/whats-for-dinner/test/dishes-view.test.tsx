@@ -15,9 +15,9 @@ const found = (dishes: DishListItem[], query: Partial<DishesPage["query"]> = {})
   result: { ok: true, dishes },
 });
 
-const renderView = async (page: DishesPage) => {
+const renderView = async (page: DishesPage, busy = false) => {
   const dom = await createDOM();
-  await dom.render(<DishesView page={page} />);
+  await dom.render(<DishesView page={page} busy={busy} />);
   return dom.screen;
 };
 
@@ -133,5 +133,16 @@ describe("DishesView", () => {
     expect(screen.querySelector("ul.dishes__list")).toBeFalsy();
     // No "no dishes" message: we don't know that there are none.
     expect(screen.querySelector(".wfd-status")).toBeFalsy();
+  });
+
+  it("marks the results busy while a new search or sort loads", async () => {
+    const idle = await renderView(found([dish("d1", "Moqueca")]));
+    const loading = await renderView(found([dish("d1", "Moqueca")]), true);
+
+    expect(idle.querySelector(".dishes__results")?.getAttribute("aria-busy")).toBeFalsy();
+    const results = loading.querySelector(".dishes__results");
+    expect(results?.getAttribute("aria-busy")).toBe("true");
+    // The old list stays until the new one arrives, so nothing jumps.
+    expect(results?.querySelector("ul.dishes__list")).toBeTruthy();
   });
 });

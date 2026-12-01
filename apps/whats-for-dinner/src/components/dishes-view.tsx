@@ -17,6 +17,8 @@ export type DishesViewProps = {
    * loads, the form submits as a plain GET and the server renders the results.
    */
   onSearch$?: QRL<(query: DishListQuery) => void>;
+  /** A new search or sort is loading: the current results are about to be replaced. */
+  busy?: boolean;
 };
 
 // A function, not a constant: labels are translated per render (docs/adr/0009).
@@ -27,7 +29,7 @@ const sortLabel = (sort: DishSort): string =>
  * The Dishes page (wireframe 4): search, three sorts, the dish cards and a New dish link,
  * with empty, no-match and error states. Everything it shows comes from `page`.
  */
-export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$ }) => {
+export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$, busy = false }) => {
   const { query, result } = page;
   // A family with no dishes at all has nothing to search or sort, and the empty state's
   // button is the screen's one main action.
@@ -91,36 +93,39 @@ export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$ }
         </>
       )}
 
-      {!result.ok ? (
-        // No humour in errors (brief 10).
-        <Alert variant="warning" title={_`Couldn't load the dishes`}>
-          {_`Please try again in a moment.`}
-        </Alert>
-      ) : noDishesAtAll ? (
-        <StatusMessage title={_`No dishes yet`}>
-          {_`Nobody has saved a dish yet. Want to be the first?`}
-          <AnyLink
-            q:slot="action"
-            link={link}
-            href={NEW_DISH_PATH}
-            class="wfd-button wfd-button--primary"
-          >
-            {_`Save the first dish`}
-          </AnyLink>
-        </StatusMessage>
-      ) : result.dishes.length === 0 ? (
-        <StatusMessage icon="search" title={_`No dishes match “${query.search}”`}>
-          {_`Try another name or ingredient, or save it as a new dish.`}
-        </StatusMessage>
-      ) : (
-        <ul class="dishes__list">
-          {result.dishes.map((dish) => (
-            <li key={dish.id}>
-              <DishCard dish={dish} link={link} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* The old results stay, dimmed, until the new ones arrive, so nothing jumps. */}
+      <div class="dishes__results" aria-busy={busy ? "true" : undefined}>
+        {!result.ok ? (
+          // No humour in errors (brief 10).
+          <Alert variant="warning" title={_`Couldn't load the dishes`}>
+            {_`Please try again in a moment.`}
+          </Alert>
+        ) : noDishesAtAll ? (
+          <StatusMessage title={_`No dishes yet`}>
+            {_`Nobody has saved a dish yet. Want to be the first?`}
+            <AnyLink
+              q:slot="action"
+              link={link}
+              href={NEW_DISH_PATH}
+              class="wfd-button wfd-button--primary"
+            >
+              {_`Save the first dish`}
+            </AnyLink>
+          </StatusMessage>
+        ) : result.dishes.length === 0 ? (
+          <StatusMessage icon="search" title={_`No dishes match “${query.search}”`}>
+            {_`Try another name or ingredient, or save it as a new dish.`}
+          </StatusMessage>
+        ) : (
+          <ul class="dishes__list">
+            {result.dishes.map((dish) => (
+              <li key={dish.id}>
+                <DishCard dish={dish} link={link} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {/* Always on the page, so a new search's count is announced when it changes. */}
       <p class="dishes__count visually-hidden" role="status">

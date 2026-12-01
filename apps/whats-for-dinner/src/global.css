@@ -155,6 +155,12 @@ html[data-offline] .app__offline {
   margin: 0;
 }
 
+/* Waits a moment before dimming, so a fast load doesn't flicker. */
+.dishes__results[aria-busy="true"] {
+  opacity: 0.5;
+  transition: opacity 0.2s 0.3s;
+}
+
 .dishes__list {
   display: flex;
   flex-direction: column;
