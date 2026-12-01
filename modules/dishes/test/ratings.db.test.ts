@@ -113,6 +113,27 @@ describe("scores", () => {
     expect((await callerFor(BRUNO).dishes.get({ id })).viewerScore).toBe(7);
   });
 
+  it("list every member's score on the dish, leaving out members who are only fed up", async () => {
+    const id = await newDish();
+    await callerFor(BRUNO).dishes.rate({ dishId: id, score: 0 });
+    await callerFor(ANA).dishes.rate({ dishId: id, score: 9 });
+    await callerFor(CAIO).dishes.setFedUp({ dishId: id, fedUp: true });
+
+    const { scores } = await callerFor(CAIO).dishes.get({ id });
+
+    // In user id order, so the same dish always reads the same.
+    expect(scores).toEqual([
+      { userId: "ana", score: 9 },
+      { userId: "bruno", score: 0 },
+    ]);
+  });
+
+  it("list no scores for a dish nobody has scored", async () => {
+    const id = await newDish();
+
+    expect((await callerFor(ANA).dishes.get({ id })).scores).toEqual([]);
+  });
+
   it("show the viewer's score and the average in the list too", async () => {
     const id = await newDish("Escondidinho");
     await callerFor(ANA).dishes.rate({ dishId: id, score: 4 });

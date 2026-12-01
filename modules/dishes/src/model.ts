@@ -7,6 +7,9 @@ export type Ingredient = { id: string; name: string; quantity: string | null };
 /** GLOSSARY: Fed up. A member's active mark on a dish, through its last day, `until`. */
 export type FedUp = { userId: string; until: CalendarDay };
 
+/** GLOSSARY: Score. One member's score on a dish. */
+export type MemberScore = { userId: string; score: number };
+
 /** How the members rated a dish, as the viewer sees it. */
 export type DishRatings = {
   /** The viewer's Score; null when they haven't scored the dish. */
@@ -19,6 +22,8 @@ export type DishRatings = {
 
 /** GLOSSARY: Dish. `deletedAt` is set on a Deleted dish. */
 export type Dish = DishRatings & {
+  /** Every member's Score on the dish, by user id. Members who haven't scored it are left out. */
+  scores: MemberScore[];
   id: string;
   name: string;
   instructions: string;

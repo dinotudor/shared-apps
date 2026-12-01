@@ -6,6 +6,7 @@ import {
   exists,
   getTableColumns,
   inArray,
+  isNotNull,
   isNull,
   notInArray,
   or,
@@ -96,7 +97,13 @@ export const findDish = async (
     .from(ingredient)
     .where(eq(ingredient.dishId, id))
     .orderBy(asc(ingredient.position));
-  return { ...row, ingredients };
+  const scores = await db
+    .select({ userId: rating.userId, score: sql<number>`${rating.score}` })
+    .from(rating)
+    // A row with no score is a member who is only fed up.
+    .where(and(eq(rating.dishId, id), isNotNull(rating.score)))
+    .orderBy(asc(rating.userId));
+  return { ...row, ingredients, scores };
 };
 
 /** Marks a dish deleted. Returns false when there is no such dish, or it is deleted already. */
