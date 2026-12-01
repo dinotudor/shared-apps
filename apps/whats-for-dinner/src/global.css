@@ -1,4 +1,5 @@
-/* App shell only. Colours, type and components come from @shared-apps/design-system. */
+/* App shell and layout primitives. Component styles live in CSS Modules next to each component;
+   colours, type and design system components come from @shared-apps/design-system. */
 .app {
   display: flex;
   flex-direction: column;
@@ -6,7 +7,7 @@
 }
 
 /* Hidden until focused: the first Tab stop on every page. */
-.app__skip {
+.appSkip {
   position: absolute;
   top: var(--sl-space-2);
   left: var(--sl-space-2);
@@ -19,11 +20,11 @@
   transform: translateY(-200%);
 }
 
-.app__skip:focus {
+.appSkip:focus {
   transform: none;
 }
 
-.app__header {
+.appHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,36 +34,36 @@
   background: var(--wfd-surface);
 }
 
-.app__account {
+.appAccount {
   display: flex;
   align-items: center;
   gap: var(--sl-space-2);
 }
 
 /* At least 44 px tall to tap (brief section 10). */
-.app__home {
+.appHome {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   min-width: 0;
 }
 
-.app__home img {
+.appHome img {
   max-width: 100%;
   height: auto;
 }
 
 /* Hidden until the browser reports it is offline (useConnectionProvider). The html
    selector outranks the notice's own display rule, whatever order the stylesheets load. */
-html:not([data-offline]) .app__offline > * {
+html:not([data-offline]) .appOffline > * {
   display: none;
 }
 
-html[data-offline] .app__offline {
+html[data-offline] .appOffline {
   padding: var(--sl-space-3) var(--sl-space-4) 0;
 }
 
-.app__main {
+.appMain {
   flex: 1;
   width: min(100%, 720px);
   margin: 0 auto;
@@ -70,12 +71,12 @@ html[data-offline] .app__offline {
 }
 
 /* Focus is moved here by script after navigation; no ring for that, only for keyboard. */
-.app__main:focus:not(:focus-visible),
-.app__main h1:focus:not(:focus-visible) {
+.appMain:focus:not(:focus-visible),
+.appMain h1:focus:not(:focus-visible) {
   outline: none;
 }
 
-.app__nav {
+.appNav {
   position: sticky;
   bottom: 0;
 }
@@ -93,150 +94,12 @@ html[data-offline] .app__offline {
   gap: var(--sl-space-2);
 }
 
-.swatch {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-space-2);
-  font: 400 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-mono);
-}
-
-.swatch__colour {
-  width: var(--sl-space-8);
-  height: var(--sl-space-8);
-  border: 1px solid var(--wfd-border-strong);
-  border-radius: var(--wfd-radius-sm);
-}
-
-.icon-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: var(--sl-space-3);
-  font-size: var(--sl-text-xs);
-  text-align: center;
-}
-
-.icon-grid > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sl-space-1);
-}
-
-.sign-in {
-  align-items: center;
-  padding-top: var(--sl-space-12);
-  text-align: center;
-}
-
-.sign-in .wfd-alert {
-  text-align: start;
-}
-
 /* Read by screen readers, not shown. */
-.visually-hidden {
+.visuallyHidden {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Dishes (wireframe 4) */
-
-.dishes__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-space-3);
-}
-
-.dishes__header h1 {
-  margin: 0;
-}
-
-/* Waits a moment before dimming, so a fast load doesn't flicker. */
-.dishes__results[aria-busy="true"] {
-  opacity: 0.5;
-  transition: opacity 0.2s 0.3s;
-}
-
-.dishes__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sl-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The whole card is the link: one tap target, one Tab stop. */
-.dish-card {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-space-3);
-  min-height: 72px;
-  padding: var(--sl-space-3);
-  border: 1px solid var(--wfd-border);
-  border-radius: var(--wfd-radius-xl);
-  background: var(--wfd-surface);
-  color: var(--wfd-text);
-  text-decoration: none;
-}
-
-.dish-card:hover {
-  border-color: var(--wfd-border-strong);
-}
-
-.dish-card__photo {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  overflow: hidden;
-  border-radius: var(--wfd-radius-md);
-  background: var(--wfd-sunken);
-  color: var(--wfd-text-muted);
-}
-
-.dish-card__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.dish-card__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--sl-space-1);
-  min-width: 0;
-}
-
-.dish-card__name {
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.dish-card__meta {
-  color: var(--wfd-text-muted);
-  font-size: var(--sl-text-sm);
-}
-
-/* Warning colours, with the 🤢 and the words, so it isn't colour alone (brief 10). */
-.dish-card__fed-up {
-  align-self: flex-start;
-  padding: 2px var(--sl-space-2);
-  border: 1px solid var(--wfd-warning-border);
-  border-radius: var(--wfd-radius-full);
-  background: var(--wfd-warning-bg);
-  color: var(--wfd-warning);
-  font-size: var(--sl-text-xs);
-  font-weight: 600;
-}
-
-.dish-card__face {
-  flex: none;
-  font-size: 1.5rem;
 }

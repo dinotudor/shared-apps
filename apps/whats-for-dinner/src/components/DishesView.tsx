@@ -1,13 +1,21 @@
 import { component$ } from "@qwik.dev/core";
 import type { QRL } from "@qwik.dev/core";
 import { _ } from "compiled-i18n";
-import { Alert, Icon, StatusMessage, TextField } from "@shared-apps/design-system";
+import {
+  Alert,
+  buttonClass,
+  chipClass,
+  Icon,
+  StatusMessage,
+  TextField,
+} from "@shared-apps/design-system";
 import { DISH_SORTS } from "../dishes/model.ts";
 import type { DishesPage, DishListQuery, DishSort } from "../dishes/model.ts";
 import { DISHES_PATH, dishesHref, NEW_DISH_PATH } from "../dishes/paths.ts";
 import { AnyLink } from "./AnyLink.tsx";
 import type { LinkComponent } from "./AnyLink.tsx";
 import { DishCard } from "./DishCard.tsx";
+import styles from "./DishesView.module.css";
 
 export type DishesViewProps = {
   page: DishesPage;
@@ -36,11 +44,11 @@ export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$, 
   const noDishesAtAll = result.ok && result.dishes.length === 0 && !query.search;
 
   return (
-    <div class="stack dishes">
-      <div class="dishes__header">
+    <div class="stack">
+      <div class={styles.header}>
         <h1>{_`Dishes`}</h1>
         {!noDishesAtAll && (
-          <AnyLink link={link} href={NEW_DISH_PATH} class="wfd-button wfd-button--primary">
+          <AnyLink link={link} href={NEW_DISH_PATH} class={buttonClass("primary")}>
             <Icon name="plus" size={20} />
             {_`New dish`}
           </AnyLink>
@@ -72,7 +80,7 @@ export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$, 
             <input type="hidden" name="sort" value={query.sort} />
           </form>
 
-          <div class="dishes__sort row" role="group" aria-label={_`Sort by`}>
+          <div class="row" role="group" aria-label={_`Sort by`}>
             {DISH_SORTS.map((sort) => {
               const selected = sort === query.sort;
               return (
@@ -80,7 +88,7 @@ export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$, 
                   key={sort}
                   link={link}
                   href={dishesHref({ search: query.search, sort })}
-                  class="wfd-chip"
+                  class={chipClass()}
                   aria-current={selected ? "true" : undefined}
                 >
                   {/* The selected sort shows a check mark, not only colour (brief 10). */}
@@ -94,7 +102,7 @@ export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$, 
       )}
 
       {/* The old results stay, dimmed, until the new ones arrive, so nothing jumps. */}
-      <div class="dishes__results" aria-busy={busy ? "true" : undefined}>
+      <div class={styles.results} aria-busy={busy ? "true" : undefined}>
         {!result.ok ? (
           // No humour in errors (brief 10).
           <Alert variant="warning" title={_`Couldn't load the dishes`}>
@@ -107,7 +115,7 @@ export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$, 
               q:slot="action"
               link={link}
               href={NEW_DISH_PATH}
-              class="wfd-button wfd-button--primary"
+              class={buttonClass("primary")}
             >
               {_`Save the first dish`}
             </AnyLink>
@@ -117,7 +125,7 @@ export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$, 
             {_`Try another name or ingredient, or save it as a new dish.`}
           </StatusMessage>
         ) : (
-          <ul class="dishes__list">
+          <ul class={styles.list}>
             {result.dishes.map((dish) => (
               <li key={dish.id}>
                 <DishCard dish={dish} link={link} />
@@ -128,7 +136,7 @@ export const DishesView = component$<DishesViewProps>(({ page, link, onSearch$, 
       </div>
 
       {/* Always on the page, so a new search's count is announced when it changes. */}
-      <p class="dishes__count visually-hidden" role="status">
+      <p class="visuallyHidden" role="status">
         {/* A Plural key: the locale files hold "1 dish" and "$1 dishes". */}
         {result.ok && result.dishes.length > 0 ? _`${result.dishes.length} dishes` : ""}
       </p>

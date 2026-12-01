@@ -75,7 +75,7 @@ export default component$(() => {
   // Signed out (only the sign-in page gets here): no header or navigation.
   if (!viewer.value) {
     return (
-      <main id="main" class="app__main">
+      <main id="main" class="appMain">
         <Slot />
       </main>
     );
@@ -83,14 +83,14 @@ export default component$(() => {
 
   return (
     <div class="app">
-      <a class="app__skip" href="#main" onClick$={focusMain}>
+      <a class="appSkip" href="#main" onClick$={focusMain}>
         {_`Skip to content`}
       </a>
-      <header class="app__header">
-        <Link href="/" class="app__home">
+      <header class="appHeader">
+        <Link href="/" class="appHome">
           <Logo variant="lockup" height={30} />
         </Link>
-        <div class="app__account">
+        <div class="appAccount">
           <Avatar name={viewer.value.name} size={32} />
           {/* A full-page post, so the cleared cookie and the sign-in page arrive together. */}
           <Form action={signOutAction} reloadDocument>
@@ -102,13 +102,13 @@ export default component$(() => {
       </header>
       {/* Always on the page, so the notice is announced when it appears. CSS shows it
           while <html> has data-offline (see useConnectionProvider). */}
-      <div class="app__offline" role="status">
+      <div class="appOffline" role="status">
         <OfflineNotice />
       </div>
-      <main id="main" class="app__main" tabIndex={-1}>
+      <main id="main" class="appMain" tabIndex={-1}>
         <Slot />
       </main>
-      <div class="app__nav">
+      <div class="appNav">
         <AppNav pathname={location.url.pathname} link={Link} />
       </div>
     </div>

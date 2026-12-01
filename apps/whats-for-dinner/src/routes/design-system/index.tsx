@@ -7,6 +7,7 @@ import {
   BottomNav,
   BottomSheet,
   Button,
+  buttonClass,
   Card,
   Checkbox,
   Chip,
@@ -23,6 +24,7 @@ import {
   tokens,
   vars,
 } from "@shared-apps/design-system";
+import styles from "./index.module.css";
 
 const Theme = { Light: "light", System: "system", Dark: "dark" } as const;
 type Theme = (typeof Theme)[keyof typeof Theme];
@@ -89,10 +91,10 @@ export default component$(() => {
 
       <section class="stack" aria-labelledby="ds-colours">
         <h2 id="ds-colours">{_`Colours`}</h2>
-        <div class="icon-grid">
+        <div class={styles.iconGrid}>
           {COLOUR_ROLES.map((role) => (
-            <div key={role} class="swatch">
-              <span class="swatch__colour" style={{ background: vars.color[role] }} />
+            <div key={role} class={styles.swatch}>
+              <span class={styles.swatchColour} style={{ background: vars.color[role] }} />
               {role}
             </div>
           ))}
@@ -109,7 +111,7 @@ export default component$(() => {
 
       <section class="stack" aria-labelledby="ds-icons">
         <h2 id="ds-icons">{_`Icons`}</h2>
-        <div class="icon-grid">
+        <div class={styles.iconGrid}>
           {ICON_NAMES.map((name) => (
             <div key={name}>
               <Icon name={name} />
@@ -241,7 +243,7 @@ export default component$(() => {
           <StatusMessage icon="search" title={_`Page not found`} level={3}>
             {_`This address doesn't exist or has changed.`}
             {/* A link with the button classes, the pattern the README recommends. */}
-            <a q:slot="action" class="wfd-button wfd-button--secondary" href="/">
+            <a q:slot="action" class={buttonClass("secondary")} href="/">
               {_`Back to home`}
             </a>
           </StatusMessage>

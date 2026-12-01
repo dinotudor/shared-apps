@@ -1,0 +1,10 @@
+.signIn {
+  align-items: center;
+  padding-top: var(--sl-space-12);
+  text-align: center;
+}
+
+/* The page centres its text; the alert's message reads better left-aligned. */
+.alert {
+  text-align: start;
+}
