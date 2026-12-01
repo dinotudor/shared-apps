@@ -1,5 +1,6 @@
 import type { Database } from "@shared-apps/db";
-import { addDays, todayIn } from "./familyDate.ts";
+import { addDays, todayIn } from "./calendarDay.ts";
+import type { CalendarDay } from "./calendarDay.ts";
 import { DishNotFoundError, UnknownIngredientError } from "./errors.ts";
 import type { Dish, DishChanges, DishQuery, DishSummary, NewDish } from "./model.ts";
 import {
@@ -44,14 +45,14 @@ export type Dishes = {
   rate: (userId: string, dishId: string, score: number) => Promise<void>;
   /**
    * Marks `userId` Fed up with the dish from today through FED_UP_DAYS days later, in the
-   * family time zone, or clears the mark. Returns that last day ("YYYY-MM-DD"), or null once
+   * What's for dinner's time zone, or clears the mark. Returns that last day, or null once
    * cleared. Throws DishNotFoundError for a deleted or unknown dish.
    */
   setFedUp: (
     userId: string,
     dishId: string,
     fedUp: boolean,
-  ) => Promise<{ fedUpUntil: string | null }>;
+  ) => Promise<{ fedUpUntil: CalendarDay | null }>;
 };
 
 /** How long a Fed up mark lasts: it is active through today plus this many days. */
@@ -59,7 +60,7 @@ export const FED_UP_DAYS = 21;
 
 /** What the module needs from the API's configuration. */
 export type DishesConfig = {
-  /** The family time zone, an IANA name: what "today" is (brief D1). */
+  /** What's for dinner's time zone, an IANA name: what Today is (brief D1). */
   timeZone: string;
   /** The clock. Tests set it; the API uses the real one. */
   now?: () => Date;

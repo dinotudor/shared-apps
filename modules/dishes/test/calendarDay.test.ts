@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, todayIn } from "../src/familyDate.ts";
+import { addDays, todayIn } from "../src/calendarDay.ts";
 
 const SAO_PAULO = "America/Sao_Paulo";
 

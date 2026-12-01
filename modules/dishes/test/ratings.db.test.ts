@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createCallerFactory, router } from "@shared-apps/api-core";
 import type { Viewer } from "@shared-apps/auth";
 import { createTestUser } from "@shared-apps/auth/testing";
@@ -10,8 +10,9 @@ import type { Dishes } from "../src/index.ts";
 
 let database: TestDatabase;
 let dishes: Dishes;
-// The clock the module reads. Each test that depends on the date sets it.
-let now = new Date("2026-12-01T15:00:00Z");
+// The clock the module reads. Reset before each test; tests about dates set their own.
+const DEFAULT_NOW = new Date("2026-12-01T15:00:00Z");
+let now = DEFAULT_NOW;
 
 /** Calls the procedures as `viewer`, who is a member of What's for dinner unless told otherwise. */
 const callerFor = (viewer: Viewer | null, { member = true } = {}) =>
@@ -26,6 +27,8 @@ const errorOf = async (call: Promise<unknown>) => {
   return error;
 };
 
+const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
+
 const ANA: Viewer = { id: "ana", name: "Ana Teste", role: "member" };
 const BRUNO: Viewer = { id: "bruno", name: "Bruno Teste", role: "member" };
 const CAIO: Viewer = { id: "caio", name: "Caio Teste", role: "member" };
@@ -38,6 +41,10 @@ beforeAll(async () => {
   dishes = createDishes(database.db, { timeZone: "America/Sao_Paulo", now: () => now });
 });
 
+beforeEach(() => {
+  now = DEFAULT_NOW;
+});
+
 afterAll(async () => {
   await database.stop();
 });
@@ -47,12 +54,12 @@ const newDish = async (name = "Feijoada") =>
   (await callerFor(ANA).dishes.create({ name, ingredients: [] })).id;
 
 describe("scores", () => {
-  it("show the viewer's own score as myScore", async () => {
+  it("show the viewer's own score as viewerScore", async () => {
     const id = await newDish();
 
     await callerFor(ANA).dishes.rate({ dishId: id, score: 8 });
 
-    expect(await callerFor(ANA).dishes.get({ id })).toMatchObject({ myScore: 8 });
+    expect(await callerFor(ANA).dishes.get({ id })).toMatchObject({ viewerScore: 8 });
   });
 
   it("average the members' scores, leaving out members who haven't scored", async () => {
@@ -62,7 +69,7 @@ describe("scores", () => {
 
     // Caio, a member too, hasn't scored it: 8.5, not 17 / 3.
     expect(await callerFor(CAIO).dishes.get({ id })).toMatchObject({
-      myScore: null,
+      viewerScore: null,
       averageScore: 8.5,
     });
   });
@@ -79,7 +86,7 @@ describe("scores", () => {
     const id = await newDish();
 
     expect(await callerFor(ANA).dishes.get({ id })).toMatchObject({
-      myScore: null,
+      viewerScore: null,
       averageScore: null,
     });
   });
@@ -91,7 +98,10 @@ describe("scores", () => {
 
     await callerFor(ANA).dishes.rate({ dishId: id, score: 6 });
 
-    expect(await callerFor(ANA).dishes.get({ id })).toMatchObject({ myScore: 6, averageScore: 8 });
+    expect(await callerFor(ANA).dishes.get({ id })).toMatchObject({
+      viewerScore: 6,
+      averageScore: 8,
+    });
   });
 
   it("show each member their own score", async () => {
@@ -99,17 +109,17 @@ describe("scores", () => {
     await callerFor(ANA).dishes.rate({ dishId: id, score: 3 });
     await callerFor(BRUNO).dishes.rate({ dishId: id, score: 7 });
 
-    expect((await callerFor(BRUNO).dishes.get({ id })).myScore).toBe(7);
+    expect((await callerFor(BRUNO).dishes.get({ id })).viewerScore).toBe(7);
   });
 
-  it("show my score and the average in the list too", async () => {
+  it("show the viewer's score and the average in the list too", async () => {
     const id = await newDish("Escondidinho");
     await callerFor(ANA).dishes.rate({ dishId: id, score: 4 });
     await callerFor(BRUNO).dishes.rate({ dishId: id, score: 9 });
 
     const listed = (await callerFor(BRUNO).dishes.list({ search: "Escondidinho" })).at(0);
 
-    expect(listed).toMatchObject({ id, myScore: 9, averageScore: 6.5 });
+    expect(listed).toMatchObject({ id, viewerScore: 9, averageScore: 6.5 });
   });
 
   it("sort the list by best score: highest average first, unscored dishes last by name", async () => {
@@ -142,6 +152,12 @@ describe("scores", () => {
     expect(error.code).toBe("NOT_FOUND");
   });
 
+  it("reject scoring a dish that doesn't exist as NOT_FOUND", async () => {
+    const error = await errorOf(callerFor(ANA).dishes.rate({ dishId: UNKNOWN_ID, score: 5 }));
+
+    expect(error.code).toBe("NOT_FOUND");
+  });
+
   it("reject scoring without a session as UNAUTHORIZED", async () => {
     const id = await newDish();
 
@@ -162,7 +178,7 @@ describe("scores", () => {
 });
 
 describe("fed up", () => {
-  it("lasts until 21 days after today in the family time zone", async () => {
+  it("lasts until 21 days after today in What's for dinner's time zone", async () => {
     const id = await newDish();
     // 23:59 on 1 December in São Paulo, already the 2nd in UTC.
     now = new Date("2026-12-02T02:59:00Z");
@@ -175,7 +191,7 @@ describe("fed up", () => {
     ]);
   });
 
-  it("starts from the next day once it is midnight in the family time zone", async () => {
+  it("starts from the next day once it is midnight in What's for dinner's time zone", async () => {
     const id = await newDish();
     // 00:00 on 2 December in São Paulo.
     now = new Date("2026-12-02T03:00:00Z");
@@ -185,7 +201,7 @@ describe("fed up", () => {
     });
   });
 
-  it("is still listed on its last day and gone the day after, at the family's midnight", async () => {
+  it("is still listed on its last day and gone the day after, at midnight in What's for dinner's time zone", async () => {
     const id = await newDish();
     now = new Date("2026-12-01T15:00:00Z");
     await callerFor(ANA).dishes.setFedUp({ dishId: id, fedUp: true }); // through 2026-12-22
@@ -228,7 +244,10 @@ describe("fed up", () => {
     await callerFor(ANA).dishes.setFedUp({ dishId: id, fedUp: true });
     await callerFor(ANA).dishes.setFedUp({ dishId: id, fedUp: false });
 
-    expect(await callerFor(ANA).dishes.get({ id })).toMatchObject({ myScore: 9, averageScore: 9 });
+    expect(await callerFor(ANA).dishes.get({ id })).toMatchObject({
+      viewerScore: 9,
+      averageScore: 9,
+    });
   });
 
   it("doesn't count in the average for a member who never scored the dish", async () => {
@@ -239,7 +258,7 @@ describe("fed up", () => {
     await callerFor(BRUNO).dishes.setFedUp({ dishId: id, fedUp: true });
 
     expect(await callerFor(BRUNO).dishes.get({ id })).toMatchObject({
-      myScore: null,
+      viewerScore: null,
       averageScore: 7,
     });
   });
@@ -264,6 +283,14 @@ describe("fed up", () => {
     await callerFor(ANA).dishes.delete({ id });
 
     const error = await errorOf(callerFor(ANA).dishes.setFedUp({ dishId: id, fedUp: true }));
+
+    expect(error.code).toBe("NOT_FOUND");
+  });
+
+  it("rejects a dish that doesn't exist as NOT_FOUND", async () => {
+    const error = await errorOf(
+      callerFor(ANA).dishes.setFedUp({ dishId: UNKNOWN_ID, fedUp: true }),
+    );
 
     expect(error.code).toBe("NOT_FOUND");
   });

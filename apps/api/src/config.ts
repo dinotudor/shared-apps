@@ -60,7 +60,7 @@ const configSchema = z
     AUTH_TRUSTED_ORIGINS: commaList(origin),
     // Production only: the parent domain of the API and the frontends, to share the cookie.
     AUTH_COOKIE_DOMAIN: z.hostname().optional(),
-    // What's for dinner's one family time zone: what "today" means there (brief D1).
+    // What's for dinner's one time zone: what "today" means there (brief D1).
     WFD_TIME_ZONE: timeZone.default("America/Sao_Paulo"),
   })
   .transform((env) => ({

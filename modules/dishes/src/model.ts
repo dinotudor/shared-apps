@@ -1,14 +1,16 @@
+import type { CalendarDay } from "./calendarDay.ts";
+
 // The dish types and values shared by the service, the repository and the router.
 
 export type Ingredient = { id: string; name: string; quantity: string | null };
 
-/** GLOSSARY: Fed up. A member's active mark on a dish, through `until` ("YYYY-MM-DD"). */
-export type FedUp = { userId: string; until: string };
+/** GLOSSARY: Fed up. A member's active mark on a dish, through its last day, `until`. */
+export type FedUp = { userId: string; until: CalendarDay };
 
 /** How the members rated a dish, as the viewer sees it. */
 export type DishRatings = {
   /** The viewer's Score; null when they haven't scored the dish. */
-  myScore: number | null;
+  viewerScore: number | null;
   /** GLOSSARY: Average score, unrounded; null when no member has scored the dish. */
   averageScore: number | null;
   /** The members fed up with the dish today, by their last fed up day, then user id. */

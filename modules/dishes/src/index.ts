@@ -1,6 +1,7 @@
 export { createDishes } from "./service.ts";
 export type { Dishes, DishesConfig } from "./service.ts";
 export { DishSort } from "./model.ts";
+export type { CalendarDay } from "./calendarDay.ts";
 export type {
   Dish,
   DishChanges,

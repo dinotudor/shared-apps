@@ -64,7 +64,7 @@ export const rating = dishes.table(
       .references(() => user.id, { onDelete: "cascade" }),
     // GLOSSARY: Score. A whole number from 0 to 10; null when the member hasn't scored it.
     score: smallint("score"),
-    // GLOSSARY: Fed up. The last day it is active, in the family time zone; null when not.
+    // GLOSSARY: Fed up. The last day it is active, in What's for dinner's time zone; null when not.
     // A date, not a timestamp: the rule counts calendar days there.
     fedUpUntil: date("fed_up_until"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

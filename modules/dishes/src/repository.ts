@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm";
 import type { AnyColumn } from "drizzle-orm";
 import type { Database } from "@shared-apps/db";
+import type { CalendarDay } from "./calendarDay.ts";
 import { dish, ingredient, rating } from "./schema.ts";
 import { DishSort } from "./model.ts";
 import type { Dish, DishChanges, DishQuery, DishSummary, FedUp, NewDish } from "./model.ts";
@@ -20,15 +21,15 @@ import type { Dish, DishChanges, DishQuery, DishSummary, FedUp, NewDish } from "
 /**
  * One row per rated dish: what the list and the dish page show about its ratings. A
  * subquery, so the list can sort by it and both read the same numbers. `today` is the
- * family's calendar day, "YYYY-MM-DD".
+ * Today in What's for dinner's time zone.
  */
-const ratingsOf = (db: Database, viewerId: string, today: string) =>
+const ratingsOf = (db: Database, viewerId: string, today: CalendarDay) =>
   db
     .select({
       dishId: rating.dishId,
-      myScore: sql<
+      viewerScore: sql<
         number | null
-      >`max(${rating.score}) filter (where ${rating.userId} = ${viewerId})`.as("my_score"),
+      >`max(${rating.score}) filter (where ${rating.userId} = ${viewerId})`.as("viewer_score"),
       // avg() skips nulls, so a member who is only fed up isn't counted. float8, because pg
       // returns numeric as a string.
       averageScore: sql<number | null>`avg(${rating.score})::float8`.as("average_score"),
@@ -62,12 +63,12 @@ export const insertDish = (db: Database, createdById: string, input: NewDish): P
     return row.id;
   });
 
-/** Whose ratings view to read, and on which family day ("YYYY-MM-DD"). */
-export type RatingView = { viewerId: string; today: string };
+/** Whose ratings view to read, and on which day: Today. */
+export type RatingView = { viewerId: string; today: CalendarDay };
 
 /** The DishRatings columns, for a dish that has no rating row too. */
 const ratingColumns = (ratings: ReturnType<typeof ratingsOf>) => ({
-  myScore: ratings.myScore,
+  viewerScore: ratings.viewerScore,
   averageScore: ratings.averageScore,
   fedUp: sql<FedUp[]>`coalesce(${ratings.fedUp}, '[]'::json)`,
 });
@@ -190,14 +191,14 @@ export const upsertScore = async (
 };
 
 /**
- * Sets the last day `userId` is fed up with the dish ("YYYY-MM-DD"), or clears it with
+ * Sets the last day `userId` is fed up with the dish, or clears it with
  * null. Returns false when there is no such dish or it is deleted.
  */
 export const saveFedUpUntil = async (
   db: Database,
   dishId: string,
   userId: string,
-  until: string | null,
+  until: CalendarDay | null,
 ): Promise<boolean> => {
   if (!(await isLiveDish(db, dishId))) return false;
   if (until === null) {

@@ -211,7 +211,7 @@ describe("listing dishes", () => {
       createdById: "carla",
       createdAt: expect.any(Date) as Date,
       updatedAt: expect.any(Date) as Date,
-      myScore: null,
+      viewerScore: null,
       averageScore: null,
       fedUp: [],
     });
