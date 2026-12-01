@@ -5,7 +5,7 @@ To be stored in the app's repository (suggestion: `docs/design/` or `apps/<app>/
 - `wireframes-final.html`: open in a browser. Tabs: Play (clickable prototype), Wireframes, Plan, Guide, Logo and colours, Icons. Works offline, except the fonts (Google Fonts).
 - `PLAN.md`: scope, product rules and decisions.
 - `GUIDE.md`: usage guide (pieces, palette, icons, logo, flows, copy, accessibility).
-- `tokens-wfd.css`: palette B "Verde de feira", `--wfd-*` variables, light and dark.
+- `tokensWfd.css`: palette B "Verde de feira", `--wfd-*` variables, light and dark.
 - `screenshots/`: images of the wireframes and icons.
 
 The icons and the logo now live only in the design-system package: [`packages/design-system/src/icons/`](../../../../packages/design-system/src/icons/) (33 SVG icons, 24 grid, 1.5 stroke, `currentColor`, and `sprite.svg`) and [`packages/design-system/brand/`](../../../../packages/design-system/brand/) (logo v0: mark, mark with name, app icon, and README).

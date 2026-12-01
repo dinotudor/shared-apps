@@ -5,7 +5,7 @@ The full version, with tables and flow examples, is in the **Guide** tab of `wir
 ## Pieces
 - `wireframes-final.html`: Play (clickable prototype), Wireframes, Plan, Guide, Logo and colours, Icons.
 - `PLAN.md`: scope, product rules, decisions.
-- `tokens-wfd.css`: palette B `--wfd-*` variables, light and dark.
+- `tokensWfd.css`: palette B `--wfd-*` variables, light and dark.
 - Icons and logo v0: in the design-system package (`packages/design-system/src/icons/`, `packages/design-system/brand/`).
 
 ## Rules

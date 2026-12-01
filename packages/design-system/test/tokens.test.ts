@@ -4,7 +4,7 @@ import { TOKENS_CSS_PATH, tokensCss } from "../scripts/tokensCss.ts";
 import { renderTokensCss, tokens, vars } from "../src/tokens.ts";
 
 const designFile = new URL(
-  "../../../docs/apps/whats-for-dinner/design/tokens-wfd.css",
+  "../../../docs/apps/whats-for-dinner/design/tokensWfd.css",
   import.meta.url,
 );
 

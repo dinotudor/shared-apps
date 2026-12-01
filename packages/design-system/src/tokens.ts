@@ -3,7 +3,7 @@
 //
 // Two layers:
 // - `--wfd-*`: What's for dinner? palette B "Verde de feira", font stacks and radii,
-//   copied unchanged from docs/apps/whats-for-dinner/design/tokens-wfd.css.
+//   copied unchanged from docs/apps/whats-for-dinner/design/tokensWfd.css.
 // - `--sl-*`: the SkiroLiro base (type scale, spacing, shadow, motion), copied from
 //   the SkiroLiro design system's tokens.css.
 

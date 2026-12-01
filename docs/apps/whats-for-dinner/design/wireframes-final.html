@@ -299,7 +299,7 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{letter-spacing:-.02em;text-wrap:balance}
     <div class="sc"><table><thead><tr><th>Piece</th><th>Where</th><th>What for</th></tr></thead><tbody>
       <tr><td>Final wireframes, play and guide</td><td>this page (<code>wireframes-final.html</code>)</td><td>See and try the screens, light and dark</td></tr>
       <tr><td>Plan</td><td>Plan tab and <code>PLAN.md</code></td><td>Scope, product rules, decisions</td></tr>
-      <tr><td>Colour and shape tokens</td><td><code>tokens-wfd.css</code></td><td>Palette B <code>--wfd-*</code> variables, light and dark</td></tr>
+      <tr><td>Colour and shape tokens</td><td><code>tokensWfd.css</code></td><td>Palette B <code>--wfd-*</code> variables, light and dark</td></tr>
       <tr><td>Icons</td><td><code>packages/design-system/src/icons/*.svg</code> and <code>sprite.svg</code></td><td>33 icons, only for app use</td></tr>
       <tr><td>Logo v0</td><td><code>packages/design-system/brand/</code></td><td>Mark, mark with name and app icon</td></tr>
       <tr><td>Base identity</td><td><code>/skiroliro/DESIGN.md</code></td><td>SkiroLiro typography, spacing and general rules</td></tr>
@@ -310,7 +310,7 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{letter-spacing:-.02em;text-wrap:balance}
 
     <h2>Palette B in code</h2>
     <p>Use the semantic roles, never raw hex. Dark mode swaps the values by itself from the system preference, or with <code>data-theme="dark"</code>.</p>
-<pre>/* tokens-wfd.css */
+<pre>/* tokensWfd.css */
 .card   { background: var(--wfd-surface); border: 1px solid var(--wfd-border); border-radius: var(--wfd-radius-xl) }
 .button { background: var(--wfd-action); color: var(--wfd-on-action); border-radius: var(--wfd-radius-md); min-height: 48px }
 .alert  { background: var(--wfd-warning-bg); border: 1px solid var(--wfd-warning-border); color: var(--wfd-text) }</pre>
