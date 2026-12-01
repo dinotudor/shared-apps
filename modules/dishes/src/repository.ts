@@ -1,9 +1,47 @@
-import { and, asc, desc, eq, exists, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  getTableColumns,
+  inArray,
+  isNull,
+  notInArray,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { AnyColumn } from "drizzle-orm";
 import type { Database } from "@shared-apps/db";
-import { dish, ingredient } from "./schema.ts";
+import type { CalendarDay } from "./calendarDay.ts";
+import { dish, ingredient, rating } from "./schema.ts";
 import { DishSort } from "./model.ts";
-import type { Dish, DishChanges, DishQuery, DishSummary, NewDish } from "./model.ts";
+import type { Dish, DishChanges, DishQuery, DishSummary, FedUp, NewDish } from "./model.ts";
+
+/**
+ * One row per rated dish: what the list and the dish page show about its ratings. A
+ * subquery, so the list can sort by it and both read the same numbers. `today` is the
+ * Today in What's for dinner's time zone.
+ */
+const ratingsOf = (db: Database, viewerId: string, today: CalendarDay) =>
+  db
+    .select({
+      dishId: rating.dishId,
+      viewerScore: sql<
+        number | null
+      >`max(${rating.score}) filter (where ${rating.userId} = ${viewerId})`.as("viewer_score"),
+      // avg() skips nulls, so a member who is only fed up isn't counted. float8, because pg
+      // returns numeric as a string.
+      averageScore: sql<number | null>`avg(${rating.score})::float8`.as("average_score"),
+      // A fed up mark is active through its last day, so it needs no job to clear it.
+      fedUp: sql<FedUp[] | null>`json_agg(
+          json_build_object('userId', ${rating.userId}, 'until', ${rating.fedUpUntil})
+          order by ${rating.fedUpUntil}, ${rating.userId}
+        ) filter (where ${rating.fedUpUntil} >= ${today}::date)`.as("fed_up"),
+    })
+    .from(rating)
+    .groupBy(rating.dishId)
+    .as("ratings");
 
 export const insertDish = (db: Database, createdById: string, input: NewDish): Promise<string> =>
   db.transaction(async (tx) => {
@@ -25,9 +63,33 @@ export const insertDish = (db: Database, createdById: string, input: NewDish): P
     return row.id;
   });
 
+/** Whose ratings view to read, and on which day: Today. */
+export type RatingView = { viewerId: string; today: CalendarDay };
+
+/** The DishRatings columns, for a dish that has no rating row too. */
+const ratingColumns = (ratings: ReturnType<typeof ratingsOf>) => ({
+  viewerScore: ratings.viewerScore,
+  averageScore: ratings.averageScore,
+  fedUp: sql<FedUp[]>`coalesce(${ratings.fedUp}, '[]'::json)`,
+});
+
 /** The dish with its ingredients in order, deleted or not; null when there is no such dish. */
-export const findDish = async (db: Database, id: string): Promise<Dish | null> => {
-  const row = (await db.select().from(dish).where(eq(dish.id, id))).at(0);
+export const findDish = async (
+  db: Database,
+  { viewerId, today }: RatingView,
+  id: string,
+): Promise<Dish | null> => {
+  const ratings = ratingsOf(db, viewerId, today);
+  const row = (
+    await db
+      .select({
+        ...getTableColumns(dish),
+        ...ratingColumns(ratings),
+      })
+      .from(dish)
+      .leftJoin(ratings, eq(ratings.dishId, dish.id))
+      .where(eq(dish.id, id))
+  ).at(0);
   if (!row) return null;
   const ingredients = await db
     .select({ id: ingredient.id, name: ingredient.name, quantity: ingredient.quantity })
@@ -58,8 +120,28 @@ const containing = (text: string) => `%${text.replace(/[\\%_]/g, (char) => `\\${
 const matches = (text: AnyColumn, pattern: string) =>
   sql`public.unaccent(${text}) ilike public.unaccent(${pattern})`;
 
+/** The list's ORDER BY. Ties fall back to the name, then the id, so the order is stable. */
+const orderFor = (sort: DishSort, ratings: ReturnType<typeof ratingsOf>) => {
+  const byName = [asc(dish.name), asc(dish.id)];
+  switch (sort) {
+    case DishSort.Recent:
+      return [desc(dish.createdAt), asc(dish.id)];
+    case DishSort.BestScore:
+      // Dishes nobody has scored have no average: they go last.
+      return [sql`${ratings.averageScore} desc nulls last`, ...byName];
+    case DishSort.MostCooked:
+      // Times cooked doesn't exist yet (E3), so every dish ties on it.
+      return byName;
+  }
+};
+
 /** Dishes that aren't deleted, matching the search on their name or an ingredient's name. */
-export const listDishes = (db: Database, { search, sort }: DishQuery): Promise<DishSummary[]> => {
+export const listDishes = (
+  db: Database,
+  { viewerId, today }: RatingView,
+  { search, sort }: DishQuery,
+): Promise<DishSummary[]> => {
+  const ratings = ratingsOf(db, viewerId, today);
   const pattern = search ? containing(search) : null;
   const found = pattern
     ? or(
@@ -79,17 +161,72 @@ export const listDishes = (db: Database, { search, sort }: DishQuery): Promise<D
       createdById: dish.createdById,
       createdAt: dish.createdAt,
       updatedAt: dish.updatedAt,
+      ...ratingColumns(ratings),
     })
     .from(dish)
+    .leftJoin(ratings, eq(ratings.dishId, dish.id))
     .where(and(isNull(dish.deletedAt), found))
-    .orderBy(
-      ...(sort === DishSort.Recent
-        ? [desc(dish.createdAt), asc(dish.id)]
-        : // Times cooked (E3) and the average score (#22) don't exist yet, so every dish
-          // ties on them. Those sorts will order by that value first, then by name.
-          [asc(dish.name), asc(dish.id)]),
-    );
+    .orderBy(...orderFor(sort, ratings));
 };
+
+/**
+ * Sets `userId`'s Score for the dish, replacing any earlier one (brief D4). Returns false
+ * when there is no such dish or it is deleted.
+ */
+export const upsertScore = async (
+  db: Database,
+  dishId: string,
+  userId: string,
+  score: number,
+): Promise<boolean> => {
+  if (!(await isLiveDish(db, dishId))) return false;
+  await db
+    .insert(rating)
+    .values({ dishId, userId, score })
+    .onConflictDoUpdate({
+      target: [rating.dishId, rating.userId],
+      set: { score, updatedAt: sql`now()` },
+    });
+  return true;
+};
+
+/**
+ * Sets the last day `userId` is fed up with the dish, or clears it with
+ * null. Returns false when there is no such dish or it is deleted.
+ */
+export const saveFedUpUntil = async (
+  db: Database,
+  dishId: string,
+  userId: string,
+  until: CalendarDay | null,
+): Promise<boolean> => {
+  if (!(await isLiveDish(db, dishId))) return false;
+  if (until === null) {
+    // Nothing to clear when the member has no rating row: no need to add an empty one.
+    await db
+      .update(rating)
+      .set({ fedUpUntil: null, updatedAt: sql`now()` })
+      .where(and(eq(rating.dishId, dishId), eq(rating.userId, userId)));
+  } else {
+    await db
+      .insert(rating)
+      .values({ dishId, userId, fedUpUntil: until })
+      .onConflictDoUpdate({
+        target: [rating.dishId, rating.userId],
+        set: { fedUpUntil: until, updatedAt: sql`now()` },
+      });
+  }
+  return true;
+};
+
+/** A dish with this id exists and isn't deleted. */
+const isLiveDish = async (db: Database, id: string) =>
+  (
+    await db
+      .select({ id: dish.id })
+      .from(dish)
+      .where(and(eq(dish.id, id), isNull(dish.deletedAt)))
+  ).length > 0;
 
 export type UpdateResult = "updated" | "not-found" | "unknown-ingredient";
 

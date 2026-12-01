@@ -46,6 +46,10 @@ _Avoid_: Archived dish, removed dish
 How many days before today had the dish planned for dinner.
 _Avoid_: Times made, popularity
 
+**Today**:
+The calendar day it is in What's for dinner's time zone, set in `WFD_TIME_ZONE` (São Paulo by default). Every "today" and "past" rule in the app uses it, whatever the server's or the member's own clock says.
+_Avoid_: Current date, server date
+
 **Score**:
 A member's rating of a dish, a whole number from 0 to 10, shown with 🤢 (0–4), 😐 (5–7) or 😍 (8–10). Each member has at most one score per dish and can change it.
 _Avoid_: Grade, stars

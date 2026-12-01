@@ -29,6 +29,13 @@
       "when": 1795392578922,
       "tag": "0003_unaccent",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796167267078,
+      "tag": "0004_dish_rating",
+      "breakpoints": true
     }
   ]
 }

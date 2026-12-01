@@ -29,12 +29,26 @@ describe("parseConfig", () => {
       logLevel: "info",
       databaseUrl: DATABASE_URL,
       auth,
+      whatsForDinner: { timeZone: "America/Sao_Paulo" },
+    });
+  });
+
+  it("reads What's for dinner's time zone from WFD_TIME_ZONE", () => {
+    expect(parseConfig({ ...required, WFD_TIME_ZONE: "Europe/Lisbon" }).whatsForDinner).toEqual({
+      timeZone: "Europe/Lisbon",
     });
   });
 
   it("reads PORT, HOST, LOG_LEVEL and DATABASE_URL from the environment", () => {
     expect(parseConfig({ ...required, PORT: "8080", HOST: "0.0.0.0", LOG_LEVEL: "debug" })).toEqual(
-      { port: 8080, host: "0.0.0.0", logLevel: "debug", databaseUrl: DATABASE_URL, auth },
+      {
+        port: 8080,
+        host: "0.0.0.0",
+        logLevel: "debug",
+        databaseUrl: DATABASE_URL,
+        auth,
+        whatsForDinner: { timeZone: "America/Sao_Paulo" },
+      },
     );
   });
 
@@ -55,6 +69,7 @@ describe("parseConfig", () => {
     ["PORT", "abc"],
     ["PORT", "70000"],
     ["LOG_LEVEL", "loud"],
+    ["WFD_TIME_ZONE", "America/Nowhere"],
     // A URL can carry a password, so this one matters most.
     ["DATABASE_URL", "mysql://app:secret@localhost/app"],
     ["DATABASE_URL", "not a url secret"],
