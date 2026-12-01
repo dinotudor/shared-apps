@@ -57,7 +57,9 @@ beforeAll(async () => {
     jobs: { start: () => Promise.resolve(), stop: () => Promise.resolve() },
     auth: createAuth(database.db, config.auth),
     membership: createMembership(database.db),
-    router: createAppRouter(testModules({ dishes: createDishes(database.db) })),
+    router: createAppRouter(
+      testModules({ dishes: createDishes(database.db, config.whatsForDinner) }),
+    ),
   });
   await app.ready();
 });

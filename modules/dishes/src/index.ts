@@ -1,11 +1,13 @@
 export { createDishes } from "./service.ts";
-export type { Dishes } from "./service.ts";
+export type { Dishes, DishesConfig } from "./service.ts";
 export { DishSort } from "./model.ts";
 export type {
   Dish,
   DishChanges,
   DishQuery,
+  DishRatings,
   DishSummary,
+  FedUp,
   Ingredient,
   IngredientChange,
   NewDish,

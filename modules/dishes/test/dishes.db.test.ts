@@ -11,7 +11,7 @@ let ana: string;
 
 beforeAll(async () => {
   database = await startTestDatabase();
-  dishes = createDishes(database.db);
+  dishes = createDishes(database.db, { timeZone: "America/Sao_Paulo" });
   ana = await createTestUser(database.db, {
     id: "ana",
     name: "Ana Teste",
@@ -50,7 +50,7 @@ describe("creating a dish", () => {
       ],
     });
 
-    const dish = await dishes.get(id);
+    const dish = await dishes.get(ana, id);
 
     expect(dish).toMatchObject({
       id,
@@ -69,7 +69,7 @@ describe("creating a dish", () => {
 
 describe("reading a dish", () => {
   it("fails with DishNotFoundError when no dish has the id", async () => {
-    await expect(dishes.get(UNKNOWN_ID)).rejects.toBeInstanceOf(DishNotFoundError);
+    await expect(dishes.get(ana, UNKNOWN_ID)).rejects.toBeInstanceOf(DishNotFoundError);
   });
 
   it("keeps the dish when its creator's account is deleted, with no creator", async () => {
@@ -86,7 +86,7 @@ describe("reading a dish", () => {
 
     await deleteTestUser(database.db, bruno);
 
-    expect(await dishes.get(id)).toMatchObject({ name: "Moqueca", createdById: null });
+    expect(await dishes.get(ana, id)).toMatchObject({ name: "Moqueca", createdById: null });
   });
 });
 
@@ -96,7 +96,7 @@ describe("deleting a dish", () => {
 
     await dishes.delete(id);
 
-    await expect(dishes.get(id)).rejects.toBeInstanceOf(DishNotFoundError);
+    await expect(dishes.get(ana, id)).rejects.toBeInstanceOf(DishNotFoundError);
   });
 
   it("still returns it, marked as deleted, when history is asked for", async () => {
@@ -104,7 +104,7 @@ describe("deleting a dish", () => {
 
     await dishes.delete(id);
 
-    const dish = await dishes.get(id, { includeDeleted: true });
+    const dish = await dishes.get(ana, id, { includeDeleted: true });
     expect(dish.name).toBe("Strogonoff");
     expect(dish.deletedAt).toBeInstanceOf(Date);
     expect(dish.ingredients).toMatchObject([{ name: "Chicken" }]);
@@ -127,12 +127,12 @@ describe("listing dishes", () => {
   let listDatabase: TestDatabase;
   let list: Dishes;
 
-  const namesOf = async (query: Parameters<Dishes["list"]>[0]) =>
-    (await list.list(query)).map((dish) => dish.name);
+  const namesOf = async (query: Parameters<Dishes["list"]>[1]) =>
+    (await list.list("carla", query)).map((dish) => dish.name);
 
   beforeAll(async () => {
     listDatabase = await startTestDatabase();
-    list = createDishes(listDatabase.db);
+    list = createDishes(listDatabase.db, { timeZone: "America/Sao_Paulo" });
     const carla = await createTestUser(listDatabase.db, {
       id: "carla",
       name: "Carla Teste",
@@ -202,8 +202,8 @@ describe("listing dishes", () => {
     expect(await namesOf({ sort: DishSort.Recent, search: "_" })).toEqual([]);
   });
 
-  it("returns a summary of each dish, without its ingredients", async () => {
-    const [first] = await list.list({ sort: DishSort.Recent, search: "Arroz" });
+  it("returns a summary of each dish, with its ratings and without its ingredients", async () => {
+    const [first] = await list.list("carla", { sort: DishSort.Recent, search: "Arroz" });
 
     expect(first).toEqual({
       id: expect.any(String) as string,
@@ -211,6 +211,9 @@ describe("listing dishes", () => {
       createdById: "carla",
       createdAt: expect.any(Date) as Date,
       updatedAt: expect.any(Date) as Date,
+      myScore: null,
+      averageScore: null,
+      fedUp: [],
     });
   });
 });
@@ -218,7 +221,7 @@ describe("listing dishes", () => {
 describe("updating a dish", () => {
   it("changes its name and instructions, and records when", async () => {
     const id = await saved("Bobó");
-    const before = await dishes.get(id);
+    const before = await dishes.get(ana, id);
 
     await dishes.update(id, {
       name: "Bobó de camarão",
@@ -226,7 +229,7 @@ describe("updating a dish", () => {
       ingredients: [],
     });
 
-    const after = await dishes.get(id);
+    const after = await dishes.get(ana, id);
     expect(after).toMatchObject({ name: "Bobó de camarão", instructions: "Blend the cassava." });
     expect(after.updatedAt.getTime()).toBeGreaterThan(before.updatedAt.getTime());
     expect(after.createdAt).toEqual(before.createdAt);
@@ -234,7 +237,7 @@ describe("updating a dish", () => {
 
   it("replaces the ingredient list with the one given, in its order", async () => {
     const id = await saved("Salpicão", ["Chicken", "Raisins", "Carrot"]);
-    const [chicken, raisins] = (await dishes.get(id)).ingredients;
+    const [chicken, raisins] = (await dishes.get(ana, id)).ingredients;
 
     await dishes.update(id, {
       name: "Salpicão",
@@ -246,7 +249,7 @@ describe("updating a dish", () => {
       ],
     });
 
-    expect((await dishes.get(id)).ingredients).toEqual([
+    expect((await dishes.get(ana, id)).ingredients).toEqual([
       { id: raisins.id, name: "Golden raisins", quantity: "1 cup" },
       { id: expect.any(String) as string, name: "Mayonnaise", quantity: null },
       { id: chicken.id, name: "Chicken", quantity: null },
@@ -255,7 +258,7 @@ describe("updating a dish", () => {
 
   it("gives ingredients listed without an id new ids", async () => {
     const id = await saved("Farofa", ["Cassava flour"]);
-    const [flour] = (await dishes.get(id)).ingredients;
+    const [flour] = (await dishes.get(ana, id)).ingredients;
 
     await dishes.update(id, {
       name: "Farofa",
@@ -263,14 +266,14 @@ describe("updating a dish", () => {
       ingredients: [{ name: "Cassava flour", quantity: null }],
     });
 
-    const [after] = (await dishes.get(id)).ingredients;
+    const [after] = (await dishes.get(ana, id)).ingredients;
     expect(after.name).toBe("Cassava flour");
     expect(after.id).not.toBe(flour.id);
   });
 
   it("fails with UnknownIngredientError for an ingredient id of another dish, changing nothing", async () => {
     const other = await saved("Vatapá", ["Bread"]);
-    const [bread] = (await dishes.get(other)).ingredients;
+    const [bread] = (await dishes.get(ana, other)).ingredients;
     const id = await saved("Acarajé", ["Black-eyed peas"]);
 
     await expect(
@@ -280,11 +283,11 @@ describe("updating a dish", () => {
         ingredients: [{ id: bread.id, name: "Bread", quantity: null }],
       }),
     ).rejects.toBeInstanceOf(UnknownIngredientError);
-    expect(await dishes.get(id)).toMatchObject({
+    expect(await dishes.get(ana, id)).toMatchObject({
       name: "Acarajé",
       ingredients: [{ name: "Black-eyed peas" }],
     });
-    expect((await dishes.get(other)).ingredients).toEqual([bread]);
+    expect((await dishes.get(ana, other)).ingredients).toEqual([bread]);
   });
 
   it("fails with DishNotFoundError for a deleted dish", async () => {

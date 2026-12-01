@@ -29,7 +29,7 @@ const errorOf = async (call: Promise<unknown>) => {
 beforeAll(async () => {
   database = await startTestDatabase();
   await createTestUser(database.db, { id: ANA.id, name: ANA.name, email: "ana@example.com" });
-  dishes = createDishes(database.db);
+  dishes = createDishes(database.db, { timeZone: "America/Sao_Paulo" });
 });
 
 afterAll(async () => {

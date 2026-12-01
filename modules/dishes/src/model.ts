@@ -2,8 +2,21 @@
 
 export type Ingredient = { id: string; name: string; quantity: string | null };
 
+/** GLOSSARY: Fed up. A member's active mark on a dish, through `until` ("YYYY-MM-DD"). */
+export type FedUp = { userId: string; until: string };
+
+/** How the members rated a dish, as the viewer sees it. */
+export type DishRatings = {
+  /** The viewer's Score; null when they haven't scored the dish. */
+  myScore: number | null;
+  /** GLOSSARY: Average score, unrounded; null when no member has scored the dish. */
+  averageScore: number | null;
+  /** The members fed up with the dish today, by their last fed up day, then user id. */
+  fedUp: FedUp[];
+};
+
 /** GLOSSARY: Dish. `deletedAt` is set on a Deleted dish. */
-export type Dish = {
+export type Dish = DishRatings & {
   id: string;
   name: string;
   instructions: string;
@@ -16,7 +29,10 @@ export type Dish = {
 };
 
 /** A dish in a list: enough for its card, without ingredients. */
-export type DishSummary = Pick<Dish, "id" | "name" | "createdById" | "createdAt" | "updatedAt">;
+export type DishSummary = Pick<
+  Dish,
+  "id" | "name" | "createdById" | "createdAt" | "updatedAt" | keyof DishRatings
+>;
 
 export const DishSort = {
   /** Newest first. */

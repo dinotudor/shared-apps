@@ -55,7 +55,7 @@ const jobs = createJobRunner({
   stopTimeoutMs: JOBS_STOP_TIMEOUT_MS,
 });
 const membership = createMembership(database.db);
-const dishes = createDishes(database.db);
+const dishes = createDishes(database.db, config.whatsForDinner);
 const app = buildApp(config, {
   database,
   jobs,

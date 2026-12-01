@@ -56,10 +56,12 @@ const procedure = memberProcedure(App.WhatsForDinner);
 /** tRPC only: parse the input, call the service, return its result. */
 export const dishesRouter = (dishes: Dishes) =>
   router({
-    list: procedure.input(listInput).query(({ input }) => dishes.list(input)),
+    list: procedure.input(listInput).query(({ ctx, input }) => dishes.list(ctx.viewer.id, input)),
     get: procedure
       .input(z.object({ id, includeDeleted: z.boolean().default(false) }))
-      .query(({ input }) => dishes.get(input.id, { includeDeleted: input.includeDeleted })),
+      .query(({ ctx, input }) =>
+        dishes.get(ctx.viewer.id, input.id, { includeDeleted: input.includeDeleted }),
+      ),
     create: procedure
       .input(newDishInput)
       .mutation(({ ctx, input }) => dishes.create(ctx.viewer.id, input)),
@@ -67,4 +69,10 @@ export const dishesRouter = (dishes: Dishes) =>
       .input(dishChangesInput)
       .mutation(({ input: { id: dishId, ...changes } }) => dishes.update(dishId, changes)),
     delete: procedure.input(z.object({ id })).mutation(({ input }) => dishes.delete(input.id)),
+    rate: procedure
+      .input(z.object({ dishId: id, score: z.int().min(0).max(10) }))
+      .mutation(({ ctx, input }) => dishes.rate(ctx.viewer.id, input.dishId, input.score)),
+    setFedUp: procedure
+      .input(z.object({ dishId: id, fedUp: z.boolean() }))
+      .mutation(({ ctx, input }) => dishes.setFedUp(ctx.viewer.id, input.dishId, input.fedUp)),
   });
