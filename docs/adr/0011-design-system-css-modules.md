@@ -16,7 +16,7 @@ In one global stylesheet, camelCase names would still need a prefix to avoid col
 2. **`styles.css` stays global** and holds only what is not a component's: the self-hosted fonts, the tokens (`tokens.css`) and base element rules (box sizing, `body`, the focus ring, reduced motion). Apps still import it once.
 3. **Token names do not change.** The `--wfd-*` and `--sl-*` custom properties are the approved design tokens, not class names.
 4. **A component that styles another's element** selects the element, not its class: Alert styles the icon as `.alert svg`, not `.wfd-icon`. OfflineNotice, which looks like a warning Alert, imports `Alert.module.css`.
-5. **Links that look like buttons** use `buttonClass(variant)`, exported next to `Button`, instead of writing the button classes by hand. Scoped classes cannot be written by hand.
+5. **Links that look like a button or a chip** use `buttonClass(variant)` or `chipClass()`, exported next to `Button` and `Chip`, instead of writing the classes by hand. Scoped classes cannot be written by hand.
 6. **Tests that need a class import the component's module** (`` `.${styles.title}` ``), so they keep working whatever name the build gives the class.
 
 ## Consequences

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Chip } from "../src/index.ts";
+import { Chip, chipClass } from "../src/index.ts";
 import { all, get, render } from "./render.ts";
 import styles from "../src/components/Chip.module.css";
 
@@ -34,5 +34,16 @@ describe("Chip", () => {
     );
     await userEvent(get(screen, "button"), "click");
     expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe("chipClass", () => {
+  it("styles a link with the same class as a Chip", async () => {
+    const { screen } = await render(
+      <a href="?sort=name" class={chipClass()} aria-current="true">
+        Name
+      </a>,
+    );
+    expect(get(screen, "a").classList.contains(styles.chip)).toBe(true);
   });
 });

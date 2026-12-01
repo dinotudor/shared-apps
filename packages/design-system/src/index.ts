@@ -7,7 +7,7 @@ export { Button, ButtonVariant, buttonClass } from "./components/Button.tsx";
 export type { ButtonProps } from "./components/Button.tsx";
 export { Card } from "./components/Card.tsx";
 export type { CardProps } from "./components/Card.tsx";
-export { Chip } from "./components/Chip.tsx";
+export { Chip, chipClass } from "./components/Chip.tsx";
 export type { ChipProps } from "./components/Chip.tsx";
 export { Checkbox } from "./components/Checkbox.tsx";
 export type { CheckboxProps } from "./components/Checkbox.tsx";

@@ -73,7 +73,7 @@ Props: `variant`, `icon` (decorative, before the label), `type` (defaults to `"b
 
 ### Chip
 
-`<Chip selected? onClick$>`: a toggle button with `aria-pressed`. When selected it inverts (text-coloured fill) and shows a check mark.
+`<Chip selected? onClick$>`: a toggle button with `aria-pressed`. When selected it inverts (text-coloured fill) and shows a check mark. For a choice that navigates, such as a sort kept in the URL, put `chipClass()` on a link and mark the current one with `aria-current="true"`: it looks selected the same way.
 
 ### Checkbox
 
