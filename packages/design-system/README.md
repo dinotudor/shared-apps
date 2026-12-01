@@ -8,13 +8,13 @@ Tokens, icons, logo and base Qwik components for What's for dinner?, built on th
 // Once, in the app's root layout:
 import "@shared-apps/design-system/styles.css";
 
-import { Button, Icon, tokens, vars } from "@shared-apps/design-system";
+import { Button, buttonClass, Icon, tokens, vars } from "@shared-apps/design-system";
 ```
 
 | Entry | Contents |
 |---|---|
 | `@shared-apps/design-system` | Components, `ICON_NAMES` / `IconName`, `tokens` (values), `vars` (`var(--…)` references) |
-| `@shared-apps/design-system/styles.css` | Self-hosted fonts, tokens and component styles. Import it once |
+| `@shared-apps/design-system/styles.css` | Self-hosted fonts, tokens and base styles. Import it once. Components bring their own CSS Modules |
 | `@shared-apps/design-system/tokens.css` | Tokens only |
 | `@shared-apps/design-system/brand/*` | Logo SVGs: `wfd-mark-*`, `wfd-lockup-*` (light and dark), `wfd-app-icon.svg` (app icon, favicon), and `wfd-apple-touch-icon.png` (iOS home screen; to regenerate it, see [`brand/README.md`](brand/README.md#regenerating-the-ios-icon)) |
 
@@ -32,7 +32,7 @@ Use roles, never raw hex. In inline styles, use `vars.color.action` rather than 
 
 ## Components
 
-All components use class names prefixed with `wfd-` (`wfd-button`, modifiers like `wfd-button--primary`, parts like `wfd-field__label`) and only token values for colour. Every touch target is at least 44 px. State is never shown by colour alone.
+Each component imports its own CSS Module, named after it (`Button.module.css`), with camelCase classes ([ADR 0011](../../docs/adr/0011-design-system-css-modules.md)). The build generates the class names, so do not select them from outside: use roles, text or `buttonClass`. Components use only token values for colour. Every touch target is at least 44 px. State is never shown by colour alone.
 
 ### Text and translation
 
@@ -73,7 +73,7 @@ Props: `variant`, `icon` (decorative, before the label), `type` (defaults to `"b
 
 ### Chip
 
-`<Chip selected? onClick$>`: a toggle button with `aria-pressed`. When selected it inverts (text-coloured fill) and shows a check mark.
+`<Chip selected? onClick$>`: a toggle button with `aria-pressed`. When selected it inverts (text-coloured fill) and shows a check mark. For a choice that navigates, such as a sort kept in the URL, put `chipClass()` on a link and mark the current one with `aria-current="true"`: it looks selected the same way.
 
 ### Checkbox
 
@@ -113,7 +113,7 @@ Props: `variant`, `icon` (decorative, before the label), `type` (defaults to `"b
 
 `<StatusMessage title icon? level?={2}>text<div q:slot="action">…</div></StatusMessage>`: a centred message for a page or section that has nothing to show. Use it for not found, empty, error and offline states. It has a decorative icon in a `selected` circle, or the logo mark when there's no `icon`. Below that come the title, muted body text and an optional action. Set `level={1}` when the message is the whole page, as on a 404 page. The body and the action are hidden when they are empty. This uses `:empty`, which whitespace defeats, so leave the `action` slot out instead of passing an empty element.
 
-Follow brief section 10 for the copy: humour is fine in empty states, but never in errors or offline. For an action that navigates, put a link in the slot with the button classes: `<Link q:slot="action" class="wfd-button wfd-button--primary" href="/">`. The `wfd-button` classes work on `<a>` as well as `<button>`.
+Follow brief section 10 for the copy: humour is fine in empty states, but never in errors or offline. For an action that navigates, put a link in the slot with the button classes: `<Link q:slot="action" class={buttonClass("primary")} href="/">`. `buttonClass(variant)` styles an `<a>` like a Button of that variant.
 
 A `404.tsx` route only covers paths that match no route. When a route exists but its data doesn't (for example `/dishes/999`), the loader has to set the status itself, with `event.status(404)` or `event.error(404, …)`, and the page renders a StatusMessage.
 

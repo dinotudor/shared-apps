@@ -2,6 +2,7 @@ import { component$ } from "@qwik.dev/core";
 import type { Component, PropsOf } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
 import { Icon, type IconName } from "./Icon.tsx";
+import styles from "./BottomNav.module.css";
 
 export type BottomNavItem = { href: string; label: string; icon: IconName };
 
@@ -37,14 +38,14 @@ const currentHref = (items: BottomNavItem[], current: string | undefined) => {
 };
 
 const linkProps = (item: BottomNavItem, active: string | undefined): PropsOf<"a"> => ({
-  class: "wfd-bottom-nav__link",
+  class: styles.link,
   href: item.href,
   "aria-current": normalize(item.href) === active ? "page" : undefined,
 });
 
 const LinkContent = component$<{ item: BottomNavItem }>(({ item }) => (
   <>
-    <span class="wfd-bottom-nav__indicator">
+    <span class={styles.indicator}>
       <Icon name={item.icon} />
     </span>
     {item.label}
@@ -58,8 +59,8 @@ export const BottomNav = component$<BottomNavProps>(({ items, current, label, li
   const labels = useLabels();
   const active = currentHref(items, current);
   return (
-    <nav class="wfd-bottom-nav" aria-label={label ?? labels.mainNavigation}>
-      <ul class="wfd-bottom-nav__list">
+    <nav class={styles.bottomNav} aria-label={label ?? labels.mainNavigation}>
+      <ul class={styles.list}>
         {items.map((item) => (
           <li key={item.href}>
             {Link ? (

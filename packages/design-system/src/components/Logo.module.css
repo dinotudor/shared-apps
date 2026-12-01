@@ -1,0 +1,24 @@
+.logo {
+  display: block;
+}
+
+.dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .dark {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .light {
+  display: none;
+}
+
+:root[data-theme="dark"] .dark {
+  display: block;
+}

@@ -1,0 +1,9 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-space-2);
+  padding: var(--sl-space-4);
+  border: 1px solid var(--wfd-border);
+  border-radius: var(--wfd-radius-xl);
+  background: var(--wfd-surface);
+}

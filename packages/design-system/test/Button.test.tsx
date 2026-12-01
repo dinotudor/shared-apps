@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { Button } from "../src/index.ts";
+import { Button, buttonClass } from "../src/index.ts";
 import { get, render } from "./render.ts";
+import styles from "../src/components/Button.module.css";
 
 // Module scope: Qwik serializes values captured by $ handlers, so a local spy would be copied.
 const onClick = vi.fn<() => void>();
@@ -11,7 +12,7 @@ describe("Button", () => {
     async (variant) => {
       const { screen } = await render(<Button variant={variant}>Save</Button>);
       const button = get(screen, "button");
-      expect(button.classList.contains(`wfd-button--${variant}`)).toBe(true);
+      expect(button.classList.contains(styles[variant])).toBe(true);
       expect(button.getAttribute("type")).toBe("button");
       expect(button.textContent).toBe("Save");
     },
@@ -19,7 +20,7 @@ describe("Button", () => {
 
   it("is primary by default", async () => {
     const { screen } = await render(<Button>Planejar</Button>);
-    expect(get(screen, "button").classList.contains("wfd-button--primary")).toBe(true);
+    expect(get(screen, "button").classList.contains(styles.primary)).toBe(true);
   });
 
   it("submits forms when asked to", async () => {
@@ -50,5 +51,22 @@ describe("Button", () => {
     );
     await userEvent(get(screen, "button"), "click");
     expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe("buttonClass", () => {
+  it("styles a link with the same classes as a Button of that variant", async () => {
+    const { screen } = await render(
+      <a href="/dishes" class={buttonClass("secondary")}>
+        Back
+      </a>,
+    );
+    const link = get(screen, "a");
+    expect(link.classList.contains(styles.button)).toBe(true);
+    expect(link.classList.contains(styles.secondary)).toBe(true);
+  });
+
+  it("is primary by default", () => {
+    expect(buttonClass().split(" ")).toContain(styles.primary);
   });
 });

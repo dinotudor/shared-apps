@@ -2,6 +2,7 @@ import { component$, Slot } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
 import type { DesignSystemLabels } from "../labels.ts";
 import { Icon, type IconName } from "./Icon.tsx";
+import styles from "./Alert.module.css";
 
 export const AlertVariant = { Warning: "warning", Info: "info", Success: "success" } as const;
 export type AlertVariant = (typeof AlertVariant)[keyof typeof AlertVariant];
@@ -23,11 +24,11 @@ export type AlertProps = {
 export const Alert = component$<AlertProps>(({ variant, title }) => {
   const labels = useLabels();
   return (
-    <div class={["wfd-alert", `wfd-alert--${variant}`]}>
+    <div class={[styles.alert, styles[variant]]}>
       <Icon name={VARIANTS[variant].icon} size={20} label={labels[VARIANTS[variant].label]} />
-      <div class="wfd-alert__content">
-        {title && <p class="wfd-alert__title">{title}</p>}
-        <div class="wfd-alert__body">
+      <div class={styles.content}>
+        {title && <p class={styles.title}>{title}</p>}
+        <div class={styles.body}>
           <Slot />
         </div>
       </div>

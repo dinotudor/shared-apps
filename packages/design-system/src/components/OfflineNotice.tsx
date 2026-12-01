@@ -1,6 +1,7 @@
 import { component$ } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
 import { Icon } from "./Icon.tsx";
+import styles from "./Alert.module.css";
 
 /**
  * Shown while the device has no connection. The copy (labels.offlineTitle and offlineBody)
@@ -12,11 +13,11 @@ import { Icon } from "./Icon.tsx";
 export const OfflineNotice = component$(() => {
   const labels = useLabels();
   return (
-    <div class="wfd-alert wfd-alert--warning">
+    <div class={[styles.alert, styles.warning]}>
       <Icon name="offline" size={20} />
-      <div class="wfd-alert__content">
-        <p class="wfd-alert__title">{labels.offlineTitle}</p>
-        <div class="wfd-alert__body">{labels.offlineBody}</div>
+      <div class={styles.content}>
+        <p class={styles.title}>{labels.offlineTitle}</p>
+        <div class={styles.body}>{labels.offlineBody}</div>
       </div>
     </div>
   );

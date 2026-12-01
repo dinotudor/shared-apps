@@ -1,5 +1,6 @@
 import { component$ } from "@qwik.dev/core";
 import spriteUrl from "../icons/sprite.svg?url";
+import styles from "./Icon.module.css";
 
 // Matches the `i-*` symbols in icons/sprite.svg (a test keeps them in sync).
 // The last five are for Phase 2.
@@ -52,7 +53,7 @@ export type IconProps = {
 
 export const Icon = component$<IconProps>(({ name, size = 24, label, class: className }) => (
   <svg
-    class={["wfd-icon", className]}
+    class={[styles.icon, className]}
     width={size}
     height={size}
     viewBox="0 0 24 24"

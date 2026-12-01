@@ -5,6 +5,7 @@ import { _ } from "compiled-i18n";
 import { Alert, Button, Logo } from "@shared-apps/design-system";
 import { safeNext, startGoogleSignIn } from "../../server/auth.ts";
 import { getViewer } from "../../server/viewer.ts";
+import styles from "./index.module.css";
 
 // Someone already signed in has nothing to do here.
 export const onGet: RequestHandler = async (event) => {
@@ -46,10 +47,14 @@ export default component$(() => {
     : errorMessage(location.url.searchParams.get("error"));
 
   return (
-    <div class="stack sign-in">
+    <div class={["stack", styles.signIn]}>
       <Logo variant="mark" height={56} decorative />
       <h1>{_`Sign in`}</h1>
-      {error && <Alert variant="warning">{error}</Alert>}
+      {error && (
+        <div class={styles.alert}>
+          <Alert variant="warning">{error}</Alert>
+        </div>
+      )}
       {/* A full-page post: the browser follows the redirect to Google itself. */}
       <Form action={signIn} reloadDocument>
         <input type="hidden" name="next" value={location.url.searchParams.get("next") ?? ""} />

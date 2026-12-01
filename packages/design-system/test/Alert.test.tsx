@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Alert } from "../src/index.ts";
 import { all, get, render } from "./render.ts";
+import styles from "../src/components/Alert.module.css";
 
 describe("Alert", () => {
   it.each([
@@ -15,18 +16,18 @@ describe("Alert", () => {
           Sem arroz em casa.
         </Alert>,
       );
-      const alert = get(screen, ".wfd-alert");
-      expect(alert.classList.contains(`wfd-alert--${variant}`)).toBe(true);
+      const alert = get(screen, `.${styles.alert}`);
+      expect(alert.classList.contains(styles[variant])).toBe(true);
       expect(get(alert, "use").getAttribute("href")).toMatch(new RegExp(`#i-${icon}$`));
       expect(get(alert, "svg").getAttribute("aria-label")).toBe(spoken);
-      expect(get(alert, ".wfd-alert__title").textContent).toBe("Missing ingredient");
+      expect(get(alert, `.${styles.title}`).textContent).toBe("Missing ingredient");
       // A div, not a p, so block content stays valid HTML.
-      expect(get(alert, "div.wfd-alert__body").textContent).toBe("Sem arroz em casa.");
+      expect(get(alert, `div.${styles.body}`).textContent).toBe("Sem arroz em casa.");
     },
   );
 
   it("can be just a line of text", async () => {
     const { screen } = await render(<Alert variant="info">No connection.</Alert>);
-    expect(all(screen, ".wfd-alert__title")).toHaveLength(0);
+    expect(all(screen, `.${styles.title}`)).toHaveLength(0);
   });
 });

@@ -1,4 +1,5 @@
 import { component$ } from "@qwik.dev/core";
+import styles from "./Avatar.module.css";
 
 export type AvatarProps = {
   /** The person's name: the accessible name and the source of the initials. */
@@ -26,11 +27,11 @@ const initialsOf = (name: string): string => {
 
 export const Avatar = component$<AvatarProps>(({ name, size = 32, src }) =>
   src ? (
-    <span class={["wfd-avatar", `wfd-avatar--${String(size)}`]}>
+    <span class={[styles.avatar, styles[`size${String(size)}`]]}>
       <img src={src} alt={name} width={size} height={size} />
     </span>
   ) : (
-    <span class={["wfd-avatar", `wfd-avatar--${String(size)}`]} role="img" aria-label={name}>
+    <span class={[styles.avatar, styles[`size${String(size)}`]]} role="img" aria-label={name}>
       {initialsOf(name)}
     </span>
   ),

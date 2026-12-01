@@ -1,0 +1,28 @@
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+  font: 400 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-mono);
+}
+
+.swatchColour {
+  width: var(--sl-space-8);
+  height: var(--sl-space-8);
+  border: 1px solid var(--wfd-border-strong);
+  border-radius: var(--wfd-radius-sm);
+}
+
+.iconGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--sl-space-3);
+  font-size: var(--sl-text-xs);
+  text-align: center;
+}
+
+.iconGrid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sl-space-1);
+}

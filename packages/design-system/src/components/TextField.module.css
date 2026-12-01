@@ -1,0 +1,79 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font: 600 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-ui);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 var(--sl-space-3);
+  border: 1px solid var(--wfd-border-strong);
+  border-radius: var(--wfd-radius-md);
+  background: var(--wfd-surface);
+  color: var(--wfd-text-muted);
+}
+
+.control:focus-within {
+  outline: 2px solid var(--wfd-action);
+  outline-offset: 2px;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  /* Fills the 48 px wrapper, so the whole field is the touch target. */
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--wfd-text);
+  font: 400 var(--sl-text-md) / var(--sl-leading-md) var(--wfd-font-ui);
+}
+
+/* The wrapper draws the focus ring for single-line fields. */
+.control .input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--wfd-text-muted);
+}
+
+.multiline {
+  min-height: 96px;
+  padding: 10px var(--sl-space-3);
+  border: 1px solid var(--wfd-border-strong);
+  border-radius: var(--wfd-radius-md);
+  background: var(--wfd-surface);
+  resize: vertical;
+}
+
+.field:has([aria-invalid="true"]) .control,
+.multiline[aria-invalid="true"] {
+  border: 2px solid var(--wfd-danger);
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: var(--sl-text-xs);
+  line-height: var(--sl-leading-xs);
+}
+
+.hint {
+  color: var(--wfd-text-muted);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wfd-danger);
+  font-weight: 600;
+}

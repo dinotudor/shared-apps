@@ -2,6 +2,7 @@ import { createDOM } from "@qwik.dev/core/testing";
 import { describe, expect, it } from "vitest";
 import { DishesView } from "../src/components/DishesView.tsx";
 import type { DishesPage, DishListItem } from "../src/dishes/model.ts";
+import styles from "../src/components/DishesView.module.css";
 
 const dish = (id: string, name: string): DishListItem => ({
   id,
@@ -24,8 +25,11 @@ const renderView = async (page: DishesPage, busy = false) => {
 const text = (element: Element | null | undefined) =>
   element?.textContent.replace(/\s+/g, " ").trim();
 
+// The sort links are a group named "Sort by".
+const SORT_LINKS = `[role=group][aria-label="Sort by"] a`;
+
 const chips = (screen: HTMLElement) =>
-  Array.from(screen.querySelectorAll(".dishes__sort a")).map((link) => ({
+  Array.from(screen.querySelectorAll(SORT_LINKS)).map((link) => ({
     label: text(link),
     href: link.getAttribute("href"),
     current: link.getAttribute("aria-current"),
@@ -45,16 +49,26 @@ describe("DishesView", () => {
       found([dish("d1", "Strogonoff"), dish("d2", "Moqueca"), dish("d3", "Lasanha")]),
     );
 
-    const names = Array.from(screen.querySelectorAll("ul.dishes__list > li .dish-card__name"));
-    expect(names.map(text)).toEqual(["Strogonoff", "Moqueca", "Lasanha"]);
+    // Each card is one link to its dish, named by the dish first.
+    const cards = Array.from(screen.querySelectorAll(`ul.${styles.list} > li > a`));
+    expect(cards.map((card) => card.getAttribute("href"))).toEqual([
+      "/dishes/d1/",
+      "/dishes/d2/",
+      "/dishes/d3/",
+    ]);
+    expect(cards.map((card) => text(card)?.split(" ")[0])).toEqual([
+      "Strogonoff",
+      "Moqueca",
+      "Lasanha",
+    ]);
   });
 
   it("announces how many dishes the list shows", async () => {
     const one = await renderView(found([dish("d1", "Moqueca")]));
     const two = await renderView(found([dish("d1", "Moqueca"), dish("d2", "Lasanha")]));
 
-    expect(text(one.querySelector(".dishes__count[role=status]"))).toBe("1 dish");
-    expect(text(two.querySelector(".dishes__count[role=status]"))).toBe("2 dishes");
+    expect(text(one.querySelector("p[role=status]"))).toBe("1 dish");
+    expect(text(two.querySelector("p[role=status]"))).toBe("2 dishes");
   });
 
   it("searches with a GET form that keeps the current sort", async () => {
@@ -98,28 +112,22 @@ describe("DishesView", () => {
   it("invites saving the first dish when there are none, without search or sort", async () => {
     const screen = await renderView(found([]));
 
-    expect(text(screen.querySelector(".wfd-status__title"))).toBe("No dishes yet");
-    expect(text(screen.querySelector(".wfd-status__body"))).toBe(
-      "Nobody has saved a dish yet. Want to be the first?",
-    );
-    expect(text(screen.querySelector('.wfd-status__action a[href="/dishes/new/"]'))).toBe(
-      "Save the first dish",
-    );
+    expect(text(screen.querySelector("h2"))).toBe("No dishes yet");
+    expect(text(screen)).toContain("Nobody has saved a dish yet. Want to be the first?");
+    expect(text(screen.querySelector('a[href="/dishes/new/"]'))).toBe("Save the first dish");
     // One main action per screen: the empty state's replaces the header's New dish.
     expect(screen.querySelectorAll('a[href="/dishes/new/"]')).toHaveLength(1);
     expect(screen.querySelector("form[role=search]")).toBeFalsy();
-    expect(screen.querySelector(".dishes__sort")).toBeFalsy();
+    expect(screen.querySelector('[role=group][aria-label="Sort by"]')).toBeFalsy();
   });
 
   it("says nothing matched a search, and keeps the search to change it", async () => {
     const screen = await renderView(found([], { search: "ricota" }));
 
-    expect(text(screen.querySelector(".wfd-status__title"))).toBe("No dishes match “ricota”");
-    expect(text(screen.querySelector(".wfd-status__body"))).toBe(
-      "Try another name or ingredient, or save it as a new dish.",
-    );
+    expect(text(screen.querySelector("h2"))).toBe("No dishes match “ricota”");
+    expect(text(screen)).toContain("Try another name or ingredient, or save it as a new dish.");
     expect(screen.querySelector("form[role=search]")).toBeTruthy();
-    expect(screen.querySelector("ul.dishes__list")).toBeFalsy();
+    expect(screen.querySelector(`ul.${styles.list}`)).toBeFalsy();
   });
 
   it("shows an error when the dishes couldn't be loaded, and keeps the search", async () => {
@@ -128,21 +136,22 @@ describe("DishesView", () => {
       result: { ok: false },
     });
 
-    expect(text(screen.querySelector(".wfd-alert"))).toContain("Couldn't load the dishes");
+    expect(text(screen)).toContain("Couldn't load the dishes");
     expect(screen.querySelector("form[role=search]")).toBeTruthy();
-    expect(screen.querySelector("ul.dishes__list")).toBeFalsy();
+    expect(screen.querySelector(`ul.${styles.list}`)).toBeFalsy();
     // No "no dishes" message: we don't know that there are none.
-    expect(screen.querySelector(".wfd-status")).toBeFalsy();
+    // A StatusMessage's title is the view's only h2.
+    expect(screen.querySelector("h2")).toBeFalsy();
   });
 
   it("marks the results busy while a new search or sort loads", async () => {
     const idle = await renderView(found([dish("d1", "Moqueca")]));
     const loading = await renderView(found([dish("d1", "Moqueca")]), true);
 
-    expect(idle.querySelector(".dishes__results")?.getAttribute("aria-busy")).toBeFalsy();
-    const results = loading.querySelector(".dishes__results");
+    expect(idle.querySelector(`.${styles.results}`)?.getAttribute("aria-busy")).toBeFalsy();
+    const results = loading.querySelector(`.${styles.results}`);
     expect(results?.getAttribute("aria-busy")).toBe("true");
     // The old list stays until the new one arrives, so nothing jumps.
-    expect(results?.querySelector("ul.dishes__list")).toBeTruthy();
+    expect(results?.querySelector(`ul.${styles.list}`)).toBeTruthy();
   });
 });

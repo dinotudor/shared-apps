@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TextArea, TextField } from "../src/index.ts";
 import { get, render } from "./render.ts";
+import styles from "../src/components/TextField.module.css";
 
 const describedBy = (control: Element, root: HTMLElement) =>
   (control.getAttribute("aria-describedby") ?? "")
@@ -38,7 +39,7 @@ describe.each([
       "What the family calls it",
       "Give the dish a name.",
     ]);
-    expect(get(screen, ".wfd-field__error use").getAttribute("href")).toMatch(/#i-alert$/);
+    expect(get(screen, `.${styles.error} use`).getAttribute("href")).toMatch(/#i-alert$/);
   });
 
   it("keeps descriptions the caller links, after its own", async () => {
@@ -61,7 +62,7 @@ describe("TextField", () => {
   it("renders a leading icon for search fields", async () => {
     const { screen } = await render(<TextField label="Search" type="search" icon="search" />);
     expect(get(screen, "input").getAttribute("type")).toBe("search");
-    expect(get(screen, ".wfd-field__control svg").getAttribute("aria-hidden")).toBe("true");
+    expect(get(screen, `.${styles.control} svg`).getAttribute("aria-hidden")).toBe("true");
   });
 });
 

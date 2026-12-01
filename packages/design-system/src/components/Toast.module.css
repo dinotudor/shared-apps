@@ -1,0 +1,55 @@
+.region {
+  position: fixed;
+  inset-inline: var(--sl-space-4);
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+  width: min(100%, 420px);
+  padding: 4px 4px 4px 14px;
+  border-radius: var(--wfd-radius-md);
+  background: var(--wfd-text);
+  color: var(--wfd-bg);
+  box-shadow: var(--sl-shadow-md);
+  pointer-events: auto;
+  animation: rise var(--sl-duration-base) var(--sl-ease-enter);
+}
+
+.message {
+  flex: 1;
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  line-height: var(--sl-leading-sm);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--wfd-radius-md);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline-color: var(--wfd-bg);
+  outline-offset: -4px;
+}
+
+/* Its own copy: CSS Modules scope keyframe names to the file, so Modal's rise is not visible here. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

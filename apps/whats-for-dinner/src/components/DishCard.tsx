@@ -7,6 +7,7 @@ import { scoreEmoji } from "../dishes/score.ts";
 import { SOURCE_LOCALE } from "../i18n/locale.ts";
 import { AnyLink } from "./AnyLink.tsx";
 import type { LinkComponent } from "./AnyLink.tsx";
+import styles from "./DishCard.module.css";
 
 export type DishCardProps = {
   dish: DishListItem;
@@ -38,7 +39,7 @@ const RatingsLine = component$<{ ratings: DishRatings; locale: string }>(({ rati
         // or skips it, so it hears words instead.
         <>
           <span aria-hidden="true">{_`you –`}</span>
-          <span class="visually-hidden">{_`you haven't scored it`}</span>
+          <span class="visuallyHidden">{_`you haven't scored it`}</span>
         </>
       ) : (
         _`you ${ratings.viewerScore}`
@@ -62,24 +63,24 @@ export const DishCard = component$<DishCardProps>(({ dish, link }) => {
   const { ratings } = dish;
   const face = ratings && faceFor(ratings);
   return (
-    <AnyLink link={link} href={dishPath(dish.id)} class="dish-card">
+    <AnyLink link={link} href={dishPath(dish.id)} class={styles.dishCard}>
       {/* Decorative: the name next to it says which dish this is. */}
-      <span class="dish-card__photo" aria-hidden="true">
+      <span class={styles.photo} aria-hidden="true">
         {dish.photoUrl ? (
           <img src={dish.photoUrl} alt="" width={56} height={56} loading="lazy" />
         ) : (
           <Icon name="image" size={24} />
         )}
       </span>
-      <span class="dish-card__body">
-        <span class="dish-card__name">{dish.name}</span>
+      <span class={styles.body}>
+        <span class={styles.name}>{dish.name}</span>
         {ratings && (
-          <span class="dish-card__meta">
+          <span class={styles.meta}>
             <RatingsLine ratings={ratings} locale={locale} />
           </span>
         )}
         {ratings?.fedUp.map((name) => (
-          <span key={name} class="dish-card__fed-up">
+          <span key={name} class={styles.fedUp}>
             <span aria-hidden="true">🤢 </span>
             {_`${name} is fed up`}
           </span>
@@ -87,7 +88,7 @@ export const DishCard = component$<DishCardProps>(({ dish, link }) => {
       </span>
       {face && (
         // The line above says it in words; the emoji only repeats it.
-        <span class="dish-card__face" aria-hidden="true">
+        <span class={styles.face} aria-hidden="true">
           {face}
         </span>
       )}
