@@ -54,13 +54,22 @@ curl http://127.0.0.1:3000/trpc/health.ping
 
 The API reads `PORT`, `HOST`, `LOG_LEVEL` and `DATABASE_URL` (required) from the environment and refuses to start if any of them is invalid. See [`apps/api/.env.example`](apps/api/.env.example). The frontend reads `API_URL` (see [`apps/whats-for-dinner/.env.example`](apps/whats-for-dinner/.env.example)). In dev it defaults to the local API, and the production server refuses to start without it. Only its server code reads it: the browser never calls the API.
 
-Database tests start their own disposable PostgreSQL through Testcontainers, so they don't touch the compose database. See [`packages/db`](packages/db/README.md) for the migration workflow.
+See [`packages/db`](packages/db/README.md) for the migration workflow.
 
 Before opening a PR, run:
 
 ```sh
 pnpm typecheck && pnpm lint && pnpm test
 ```
+
+## Tests
+
+| Script | Runs | Needs Docker |
+|---|---|---|
+| `pnpm test` | Every test. CI runs this one. | Yes |
+| `pnpm test:unit` | Every test except `*.db.test.ts` | No |
+
+A test file that needs PostgreSQL ends in `.db.test.ts`. These tests start their own disposable PostgreSQL through Testcontainers ([`packages/db/src/testing.ts`](packages/db/src/testing.ts)), so they don't touch the compose database. Repositories and migrations are tested against real PostgreSQL, not mocks (playbook ADR 0013). Use `pnpm test:unit` for a quick run without Docker, and `pnpm test` before opening a PR.
 
 ## Engineering decisions
 
