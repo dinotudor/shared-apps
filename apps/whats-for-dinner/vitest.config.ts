@@ -10,6 +10,6 @@ export default defineConfig({
   plugins: [i18nPlugin({ locales: [...LOCALES], defaultLocale: DEFAULT_LOCALE }), qwikVite()],
   test: {
     include: ["test/**/*.test.ts", "test/**/*.test.tsx"],
-    setupFiles: ["test/setup-locale.ts"],
+    setupFiles: ["test/setupLocale.ts"],
   },
 });

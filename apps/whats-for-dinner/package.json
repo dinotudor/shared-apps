@@ -9,8 +9,8 @@
     "start": "node server/entry.node-server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "i18n:check": "node scripts/i18n-check.ts",
-    "i18n:translate": "node scripts/i18n-translate.ts"
+    "i18n:check": "node scripts/i18nCheck.ts",
+    "i18n:translate": "node scripts/i18nTranslate.ts"
   },
   "dependencies": {
     "@qwik.dev/core": "catalog:",

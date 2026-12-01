@@ -5,8 +5,8 @@ import type { DishListItem, DishRatings } from "../dishes/model.ts";
 import { dishPath } from "../dishes/paths.ts";
 import { scoreEmoji } from "../dishes/score.ts";
 import { SOURCE_LOCALE } from "../i18n/locale.ts";
-import { AnyLink } from "./any-link.tsx";
-import type { LinkComponent } from "./any-link.tsx";
+import { AnyLink } from "./AnyLink.tsx";
+import type { LinkComponent } from "./AnyLink.tsx";
 
 export type DishCardProps = {
   dish: DishListItem;

@@ -1,5 +1,5 @@
 // The translation provider: the only file that knows about Claude. To switch to another
-// LLM or to DeepL, write another TranslateBatch and pick it in i18n-translate.ts.
+// LLM or to DeepL, write another TranslateBatch and pick it in i18nTranslate.ts.
 import Anthropic from "@anthropic-ai/sdk";
 import { isNamedKey } from "./check.ts";
 import type { TranslateBatch } from "./translate.ts";

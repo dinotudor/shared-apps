@@ -1,6 +1,6 @@
 import { component$, Slot, useId, useSignal, useVisibleTask$, type Signal } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
-import { Icon } from "./icon.tsx";
+import { Icon } from "./Icon.tsx";
 
 export type ModalProps = {
   /** Shows the modal while true. Closing it (button, Esc) sets it to false. */

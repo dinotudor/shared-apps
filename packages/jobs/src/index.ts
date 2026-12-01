@@ -1,4 +1,4 @@
-export { createJobRunner, defineJob } from "./job-runner.ts";
+export { createJobRunner, defineJob } from "./jobRunner.ts";
 export type {
   JobContext,
   JobDefinition,
@@ -7,4 +7,4 @@ export type {
   JobRunner,
   JobRunnerOptions,
   ScheduledJob,
-} from "./job-runner.ts";
+} from "./jobRunner.ts";

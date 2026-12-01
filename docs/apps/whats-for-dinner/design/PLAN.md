@@ -49,4 +49,4 @@ Approved by Dino on 2026-11-08, to be refined later. A hand-drawn thinking face 
 - Icons: 33, only for app use (`packages/design-system/src/icons/`). Emojis for responses, scores, reactions and Enjoei.
 - Final wireframes, Play (clickable prototype) and usage Guide: `wireframes-final.html` (and light/dark PNGs).
 - Reactions: any emoji. Soft version of the responses: per family, later.
-- Tokens in `tokens-wfd.css`.
+- Tokens in `tokensWfd.css`.

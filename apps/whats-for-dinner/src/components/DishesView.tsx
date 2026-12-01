@@ -5,9 +5,9 @@ import { Alert, Icon, StatusMessage, TextField } from "@shared-apps/design-syste
 import { DISH_SORTS } from "../dishes/model.ts";
 import type { DishesPage, DishListQuery, DishSort } from "../dishes/model.ts";
 import { DISHES_PATH, dishesHref, NEW_DISH_PATH } from "../dishes/paths.ts";
-import { AnyLink } from "./any-link.tsx";
-import type { LinkComponent } from "./any-link.tsx";
-import { DishCard } from "./dish-card.tsx";
+import { AnyLink } from "./AnyLink.tsx";
+import type { LinkComponent } from "./AnyLink.tsx";
+import { DishCard } from "./DishCard.tsx";
 
 export type DishesViewProps = {
   page: DishesPage;

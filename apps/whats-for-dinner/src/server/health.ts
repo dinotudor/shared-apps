@@ -1,4 +1,4 @@
-import { ApiHealth } from "../api-health.ts";
+import { ApiHealth } from "../apiHealth.ts";
 import type { ApiClient } from "./api.ts";
 
 /**

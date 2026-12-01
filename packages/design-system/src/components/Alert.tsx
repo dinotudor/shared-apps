@@ -1,7 +1,7 @@
 import { component$, Slot } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
 import type { DesignSystemLabels } from "../labels.ts";
-import { Icon, type IconName } from "./icon.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 
 export const AlertVariant = { Warning: "warning", Info: "info", Success: "success" } as const;
 export type AlertVariant = (typeof AlertVariant)[keyof typeof AlertVariant];

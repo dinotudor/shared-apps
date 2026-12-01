@@ -1,6 +1,6 @@
 import { component$, Slot, useSignal, useVisibleTask$, type Signal } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
-import { Icon } from "./icon.tsx";
+import { Icon } from "./Icon.tsx";
 
 export type ToastProps = {
   /** Shows the toast while true. The toast sets it to false when it closes. */

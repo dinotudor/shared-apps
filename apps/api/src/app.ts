@@ -8,7 +8,7 @@ import type { Auth } from "@shared-apps/auth";
 import type { DatabaseHandle } from "@shared-apps/db";
 import type { JobRunner } from "@shared-apps/jobs";
 import type { Membership } from "@shared-apps/membership";
-import { registerAuthRoute, toHeaders } from "./auth-route.ts";
+import { registerAuthRoute, toHeaders } from "./authRoute.ts";
 import type { Config } from "./config.ts";
 
 /**

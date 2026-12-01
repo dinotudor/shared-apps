@@ -1,6 +1,6 @@
 import { createDOM } from "@qwik.dev/core/testing";
 import { describe, expect, it } from "vitest";
-import { DishCard } from "../src/components/dish-card.tsx";
+import { DishCard } from "../src/components/DishCard.tsx";
 import type { DishListItem, DishRatings } from "../src/dishes/model.ts";
 
 const moqueca: DishListItem = { id: "d1", name: "Moqueca", ratings: null, photoUrl: null };

@@ -4,7 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/user-table.ts",
+    "./schema": "./src/userTable.ts",
     "./testing": "./src/testing.ts"
   },
   "scripts": {

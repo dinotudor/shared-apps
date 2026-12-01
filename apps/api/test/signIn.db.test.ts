@@ -9,7 +9,7 @@ import { buildApp } from "../src/app.ts";
 import type { Config } from "../src/config.ts";
 import { createAppRouter } from "../src/router.ts";
 import { sendTo } from "./support/send.ts";
-import { testModules } from "./support/test-modules.ts";
+import { testModules } from "./support/testModules.ts";
 
 const WEB = "http://localhost:5173";
 
