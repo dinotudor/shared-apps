@@ -43,3 +43,38 @@ export type DishesPage = {
   query: DishListQuery;
   result: { ok: true; dishes: DishListItem[] } | { ok: false };
 };
+
+/**
+ * Another member's line under "Family scores" on the Dish page: their Score, whether they
+ * are Fed up, or both.
+ */
+export type FamilyScore = {
+  userId: string;
+  /** Null for someone who is no longer a member: the API has no name for them. */
+  name: string | null;
+  score: number | null;
+  fedUp: boolean;
+};
+
+/** What the Dish page shows (wireframe 5). */
+export type DishDetail = {
+  id: string;
+  name: string;
+  /** The name of the member who saved the dish; null once they are no longer a member. */
+  createdBy: string | null;
+  /** Null until #23 adds photos, and for a dish without one. */
+  photoUrl: string | null;
+  ingredients: { id: string; name: string; quantity: string | null }[];
+  instructions: string;
+  /** GLOSSARY: Average score. Null when no member has scored the dish. */
+  averageScore: number | null;
+  /** The viewer's Score, 0 to 10. Null when they haven't scored the dish. */
+  viewerScore: number | null;
+  /** The last day the viewer is Fed up with the dish (YYYY-MM-DD); null when they aren't. */
+  viewerFedUpUntil: string | null;
+  /** The other members who scored the dish or are Fed up with it, by name. */
+  family: FamilyScore[];
+};
+
+/** What the Dish page loader returns. */
+export type DishPage = { ok: true; dish: DishDetail } | { ok: false; reason: "notFound" | "error" };
