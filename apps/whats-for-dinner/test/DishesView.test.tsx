@@ -2,7 +2,6 @@ import { createDOM } from "@qwik.dev/core/testing";
 import { describe, expect, it } from "vitest";
 import { DishesView } from "../src/components/DishesView.tsx";
 import type { DishesPage, DishListItem } from "../src/dishes/model.ts";
-import cardStyles from "../src/components/DishCard.module.css";
 import styles from "../src/components/DishesView.module.css";
 
 const dish = (id: string, name: string): DishListItem => ({
@@ -50,8 +49,18 @@ describe("DishesView", () => {
       found([dish("d1", "Strogonoff"), dish("d2", "Moqueca"), dish("d3", "Lasanha")]),
     );
 
-    const names = Array.from(screen.querySelectorAll(`ul.${styles.list} > li .${cardStyles.name}`));
-    expect(names.map(text)).toEqual(["Strogonoff", "Moqueca", "Lasanha"]);
+    // Each card is one link to its dish, named by the dish first.
+    const cards = Array.from(screen.querySelectorAll(`ul.${styles.list} > li > a`));
+    expect(cards.map((card) => card.getAttribute("href"))).toEqual([
+      "/dishes/d1/",
+      "/dishes/d2/",
+      "/dishes/d3/",
+    ]);
+    expect(cards.map((card) => text(card)?.split(" ")[0])).toEqual([
+      "Strogonoff",
+      "Moqueca",
+      "Lasanha",
+    ]);
   });
 
   it("announces how many dishes the list shows", async () => {
