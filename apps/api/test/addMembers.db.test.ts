@@ -19,7 +19,7 @@ const runScript = (args: readonly string[]) =>
   new Promise<{ exitCode: number; stdout: string }>((resolve) => {
     execFile(
       process.execPath,
-      ["src/add-members.ts", ...args],
+      ["src/addMembers.ts", ...args],
       { cwd: API_DIR, env: { ...process.env, DATABASE_URL: database.url } },
       (error, stdout) => {
         resolve({ exitCode: typeof error?.code === "number" ? error.code : 0, stdout });

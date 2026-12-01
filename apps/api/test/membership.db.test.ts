@@ -10,7 +10,7 @@ import { createMembership } from "@shared-apps/membership";
 import { buildApp } from "../src/app.ts";
 import type { Config } from "../src/config.ts";
 import { createAppRouter } from "../src/router.ts";
-import { testModules } from "./support/test-modules.ts";
+import { testModules } from "./support/testModules.ts";
 import { sendTo } from "./support/send.ts";
 
 const WEB = "http://localhost:5173";

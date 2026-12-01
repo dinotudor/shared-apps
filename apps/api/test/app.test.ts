@@ -4,7 +4,7 @@ import { publicProcedure, router } from "@shared-apps/api-core";
 import { buildApp } from "../src/app.ts";
 import type { AppDependencies } from "../src/app.ts";
 import { createAppRouter } from "../src/router.ts";
-import { testModules } from "./support/test-modules.ts";
+import { testModules } from "./support/testModules.ts";
 
 let app: FastifyInstance | undefined;
 
