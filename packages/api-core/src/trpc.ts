@@ -12,6 +12,18 @@ export type Context = {
    * Queried only by member-only procedures.
    */
   isMemberOf: (app: App) => Promise<boolean>;
+  /**
+   * Where each call logs its one line: apps/api passes the request's Pino logger, so the
+   * line carries the request id. Optional, so tests that call procedures directly don't
+   * have to pass one: they then log nothing.
+   */
+  log?: CallLogger;
+};
+
+/** The subset of Pino (Fastify's `request.log`) a call logs through. */
+export type CallLogger = {
+  info: (fields: Record<string, unknown>, message: string) => void;
+  warn: (fields: Record<string, unknown>, message: string) => void;
 };
 
 const t = initTRPC.context<Context>().create({
@@ -42,7 +54,25 @@ const STATUS_BY_KIND: Record<DomainErrorKind, TRPCError["code"]> = {
 // Every procedure starts here. tRPC wraps anything a procedure or a later middleware throws
 // as INTERNAL_SERVER_ERROR, with the original as `cause`: a domain error gets its own
 // status instead, so it is neither a 500 for the client nor logged as unexpected.
-const baseProcedure = t.procedure.use(async ({ next }) => {
+// One line per call, from the outermost middleware so it sees the code a domain error maps
+// to. Never the input or output: they can hold names, emails or tokens (#65). Unexpected
+// errors are logged in full by apps/api's onError, so this line only names their code.
+const logCall = t.middleware(async ({ ctx, path, type, next }) => {
+  const start = performance.now();
+  const result = await next();
+  const fields = {
+    path,
+    type,
+    viewerId: ctx.viewer?.id ?? null,
+    durationMs: Math.round((performance.now() - start) * 10) / 10,
+    outcome: result.ok ? "ok" : result.error.code,
+  };
+  if (result.ok) ctx.log?.info(fields, "tRPC call");
+  else ctx.log?.warn(fields, "tRPC call failed");
+  return result;
+});
+
+const baseProcedure = t.procedure.use(logCall).use(async ({ next }) => {
   const result = await next();
   if (!result.ok && result.error.cause instanceof DomainError) {
     const cause = result.error.cause;
