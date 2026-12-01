@@ -1,6 +1,6 @@
 import { component$ } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
-import { Icon } from "./icon.tsx";
+import { Icon } from "./Icon.tsx";
 
 /**
  * Shown while the device has no connection. The copy (labels.offlineTitle and offlineBody)

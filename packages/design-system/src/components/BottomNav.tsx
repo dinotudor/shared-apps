@@ -1,7 +1,7 @@
 import { component$ } from "@qwik.dev/core";
 import type { Component, PropsOf } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
-import { Icon, type IconName } from "./icon.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 
 export type BottomNavItem = { href: string; label: string; icon: IconName };
 

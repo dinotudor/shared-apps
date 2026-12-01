@@ -1,5 +1,5 @@
 import { component$, useId, type PropsOf } from "@qwik.dev/core";
-import { Icon, type IconName } from "./icon.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 
 type FieldProps = {
   /** Always visible above the control. */

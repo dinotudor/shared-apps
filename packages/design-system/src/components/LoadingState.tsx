@@ -1,6 +1,6 @@
 import { component$ } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
-import { Logo } from "./logo.tsx";
+import { Logo } from "./Logo.tsx";
 
 export type LoadingStateProps = {
   /** What is being loaded. The default is labels.loading, the guide's copy. */

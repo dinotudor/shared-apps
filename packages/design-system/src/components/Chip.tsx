@@ -1,5 +1,5 @@
 import { component$, Slot, type PropsOf } from "@qwik.dev/core";
-import { Icon } from "./icon.tsx";
+import { Icon } from "./Icon.tsx";
 
 export type ChipProps = Omit<PropsOf<"button">, "aria-pressed"> & {
   selected?: boolean;

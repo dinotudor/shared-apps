@@ -1,6 +1,6 @@
 import { component$, Slot } from "@qwik.dev/core";
-import { Icon, type IconName } from "./icon.tsx";
-import { Logo } from "./logo.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
+import { Logo } from "./Logo.tsx";
 
 export type StatusMessageProps = {
   title: string;

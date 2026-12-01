@@ -14,7 +14,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "tokens": "node scripts/write-tokens-css.ts"
+    "tokens": "node scripts/writeTokensCss.ts"
   },
   "peerDependencies": {
     "@qwik.dev/core": "catalog:"

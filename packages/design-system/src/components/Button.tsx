@@ -1,5 +1,5 @@
 import { component$, Slot, type PropsOf } from "@qwik.dev/core";
-import { Icon, type IconName } from "./icon.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 
 export const ButtonVariant = {
   Primary: "primary",

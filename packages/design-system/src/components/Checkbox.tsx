@@ -1,5 +1,5 @@
 import { component$, type QRL } from "@qwik.dev/core";
-import { Icon } from "./icon.tsx";
+import { Icon } from "./Icon.tsx";
 
 export type CheckboxProps = {
   label: string;

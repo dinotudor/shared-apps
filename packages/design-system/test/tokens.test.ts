@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { TOKENS_CSS_PATH, tokensCss } from "../scripts/tokens-css.ts";
+import { TOKENS_CSS_PATH, tokensCss } from "../scripts/tokensCss.ts";
 import { renderTokensCss, tokens, vars } from "../src/tokens.ts";
 
 const designFile = new URL(
