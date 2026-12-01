@@ -17,3 +17,12 @@ export const insertMember = async (db: Database, app: App, userId: string): Prom
   const result = await db.insert(appMember).values({ appId: app, userId }).onConflictDoNothing();
   return (result.rowCount ?? 0) > 0;
 };
+
+/** The user ids of the app's members. */
+export const findMemberIds = async (db: Database, app: App): Promise<string[]> => {
+  const rows = await db
+    .select({ userId: appMember.userId })
+    .from(appMember)
+    .where(eq(appMember.appId, app));
+  return rows.map((row) => row.userId);
+};

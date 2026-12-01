@@ -52,4 +52,16 @@ describe("app membership", () => {
 
     expect(await membership.isMember(App.WhatsForDinner, davi)).toBe(false);
   });
+
+  it("lists the ids of the app's members only", async () => {
+    const elis = await signedUp("elis");
+    await signedUp("fabio");
+    await membership.add(App.WhatsForDinner, elis);
+
+    const ids = await membership.listIds(App.WhatsForDinner);
+
+    // Earlier tests added Bruno and Carla; Fabio signed up but isn't a member.
+    expect(ids).toContain(elis);
+    expect(ids).not.toContain("fabio");
+  });
 });
