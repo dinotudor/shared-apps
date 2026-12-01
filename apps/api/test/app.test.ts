@@ -98,8 +98,8 @@ describe("api", () => {
 });
 
 describe("request logs", () => {
-  /** Starts an API that logs at info level, and returns what it logged. */
-  const logsOf = async (url: string) => {
+  /** Starts an API that logs at info level, and returns its log lines. */
+  const startLogging = async (router: AppDependencies["router"] = appRouter) => {
     const lines: string[] = [];
     app = buildApp(
       { logLevel: "info" },
@@ -108,14 +108,25 @@ describe("request logs", () => {
         jobs,
         auth,
         membership,
-        router: appRouter,
+        router,
         logStream: { write: (line) => void lines.push(line) },
       },
     );
     await app.ready();
-    await app.inject({ method: "GET", url });
+    return { api: app, lines };
+  };
+
+  /** Sends one GET and returns everything logged, as one string. */
+  const logsOf = async (url: string) => {
+    const { api, lines } = await startLogging();
+    await api.inject({ method: "GET", url });
     return lines.join("\n");
   };
+
+  type LogLine = { level: number; reqId?: string; msg: string; [field: string]: unknown };
+  const parse = (lines: string[]) => lines.map((line) => JSON.parse(line) as LogLine);
+  const callLinesIn = (lines: string[]) =>
+    parse(lines).filter((line) => line.msg.startsWith("tRPC call"));
 
   it("logs a tRPC call without its input, which can hold names or emails", async () => {
     const input = encodeURIComponent(JSON.stringify({ email: "ana@example.com" }));
@@ -125,6 +136,47 @@ describe("request logs", () => {
     expect(logged).toContain("/trpc/health.ping");
     expect(logged).not.toContain("ana");
     expect(logged).not.toContain("input=");
+  });
+
+  it("logs each tRPC query and mutation once, tied to its request", async () => {
+    const { api, lines } = await startLogging(
+      router({
+        things: router({
+          list: publicProcedure.query(() => []),
+          add: publicProcedure.mutation(() => "added"),
+        }),
+      }),
+    );
+
+    await api.inject({ method: "GET", url: "/trpc/things.list" });
+    await api.inject({ method: "POST", url: "/trpc/things.add", payload: {} });
+
+    const calls = callLinesIn(lines);
+    expect(calls).toMatchObject([
+      { level: 30, path: "things.list", type: "query", viewerId: null, outcome: "ok" },
+      { level: 30, path: "things.add", type: "mutation", viewerId: null, outcome: "ok" },
+    ]);
+    const requestIds = parse(lines)
+      .filter((line) => line.msg === "incoming request")
+      .map((line) => line.reqId);
+    expect(calls.map((line) => line.reqId)).toEqual(requestIds);
+  });
+
+  it("logs an unexpected procedure error once at error level, beside its call line", async () => {
+    const { api, lines } = await startLogging(
+      router({
+        broken: publicProcedure.query(() => {
+          throw new Error("database unreachable");
+        }),
+      }),
+    );
+
+    await api.inject({ method: "GET", url: "/trpc/broken" });
+
+    expect(parse(lines).filter((line) => line.level >= 50)).toHaveLength(1);
+    expect(callLinesIn(lines)).toMatchObject([
+      { level: 40, path: "broken", outcome: "INTERNAL_SERVER_ERROR" },
+    ]);
   });
 
   it("does not log health checks, which the host sends every few seconds", async () => {

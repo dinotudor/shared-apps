@@ -80,6 +80,8 @@ export const buildApp = (
         // Bound to this call's viewer, so a procedure can't ask about someone else.
         isMemberOf: (app) =>
           viewer ? membership.isMember(app, viewer.id) : Promise.resolve(false),
+        // The request's logger, so each call's line carries its request id.
+        log: req.log,
       };
     },
     onError: ({ error, path }) => {
