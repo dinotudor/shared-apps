@@ -28,6 +28,7 @@ const config: Config = {
     trustedOrigins: [WEB],
     cookieDomain: undefined,
   },
+  whatsForDinner: { timeZone: "America/Sao_Paulo" },
 };
 
 let database: TestDatabase;

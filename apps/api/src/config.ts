@@ -21,6 +21,20 @@ const origin = httpUrl
   })
   .transform((value) => new URL(value).origin);
 
+/** An IANA time zone name, such as America/Sao_Paulo, that this Node knows. */
+const timeZone = z.string().refine(
+  (value) => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: value });
+      return true;
+    } catch {
+      // RangeError: not a time zone this Node knows. The issue names it, so it isn't lost.
+      return false;
+    }
+  },
+  { error: "must be an IANA time zone, such as America/Sao_Paulo" },
+);
+
 // Required: the API has no use without its database.
 const databaseUrl = z.url({ protocol: /^postgres(ql)?$/ });
 
@@ -46,6 +60,8 @@ const configSchema = z
     AUTH_TRUSTED_ORIGINS: commaList(origin),
     // Production only: the parent domain of the API and the frontends, to share the cookie.
     AUTH_COOKIE_DOMAIN: z.hostname().optional(),
+    // What's for dinner's one family time zone: what "today" means there (brief D1).
+    WFD_TIME_ZONE: timeZone.default("America/Sao_Paulo"),
   })
   .transform((env) => ({
     port: env.PORT,
@@ -60,6 +76,7 @@ const configSchema = z
       trustedOrigins: env.AUTH_TRUSTED_ORIGINS,
       cookieDomain: env.AUTH_COOKIE_DOMAIN,
     },
+    whatsForDinner: { timeZone: env.WFD_TIME_ZONE },
   }));
 
 // `pnpm db:migrate` needs the database only. It uses the server's rule for DATABASE_URL,
