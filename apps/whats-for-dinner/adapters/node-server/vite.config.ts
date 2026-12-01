@@ -6,7 +6,7 @@ import baseConfig from "../../vite.config.ts";
 export default extendConfig(baseConfig, () => ({
   build: {
     ssr: true,
-    rollupOptions: { input: ["src/entry.node-server.tsx", "@qwik-router-config"] },
+    rolldownOptions: { input: ["src/entry.node-server.tsx", "@qwik-router-config"] },
   },
   // No static pages: every page, the 404 page included, depends on who is signed in, and
   // there is no API to ask at build time. The server renders them on each request.

@@ -17,7 +17,7 @@ const httpUrl = z.url({ protocol: /^https?$/ });
 // Scheme, host and port only: Better Auth compares it with a request's Origin header.
 const origin = httpUrl
   .refine((value) => new URL(value).origin === value.replace(/\/$/, ""), {
-    message: "must be an origin, such as https://dinner.example.com, without a path",
+    error: "must be an origin, such as https://dinner.example.com, without a path",
   })
   .transform((value) => new URL(value).origin);
 
