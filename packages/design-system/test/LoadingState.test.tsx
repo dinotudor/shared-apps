@@ -18,7 +18,9 @@ describe("LoadingState", () => {
     const { screen } = await render(<LoadingState blocks={3} />);
     const skeleton = get(screen, `.${styles.skeleton}`);
     expect(skeleton.getAttribute("aria-hidden")).toBe("true");
-    expect(all(skeleton, `.${styles.skeleton}`)).toHaveLength(3);
+    expect(all(skeleton, `.${styles.bar}`)).toHaveLength(3);
+    // The container and its blocks are styled apart: only the blocks are grey bars.
+    expect(skeleton.classList.contains(styles.bar)).toBe(false);
   });
 
   it("accepts a different label", async () => {

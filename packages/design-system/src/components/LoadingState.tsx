@@ -25,7 +25,7 @@ export const LoadingState = component$<LoadingStateProps>(({ label, blocks = 2 }
       <p class={styles.label}>{label ?? labels.loading}</p>
       <div class={styles.skeleton} aria-hidden="true">
         {Array.from({ length: blocks }, (_, index) => (
-          <div key={index} class={styles.skeleton} />
+          <div key={index} class={styles.bar} />
         ))}
       </div>
     </div>

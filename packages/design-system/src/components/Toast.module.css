@@ -45,3 +45,11 @@
   outline-color: var(--wfd-bg);
   outline-offset: -4px;
 }
+
+/* Its own copy: CSS Modules scope keyframe names to the file, so Modal's rise is not visible here. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
