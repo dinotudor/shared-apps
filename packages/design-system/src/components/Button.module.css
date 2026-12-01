@@ -1,0 +1,54 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-space-2);
+  min-height: 48px;
+  padding: 0 var(--sl-space-5);
+  border: 1.5px solid transparent;
+  border-radius: var(--wfd-radius-md);
+  background: none;
+  font: 600 var(--sl-text-md) / var(--sl-leading-md) var(--wfd-font-ui);
+  /* The same classes style a link that looks like a button. */
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--sl-duration-fast) var(--sl-ease-standard);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.primary {
+  background: var(--wfd-action);
+  color: var(--wfd-on-action);
+  font-weight: 700;
+}
+
+.secondary {
+  border-color: var(--wfd-border-strong);
+  color: var(--wfd-text);
+}
+
+.text {
+  min-height: 44px;
+  padding: 0 var(--sl-space-2);
+  color: var(--wfd-action);
+}
+
+/* Outlined rather than filled: a destructive action is never the default. */
+.danger {
+  border-color: var(--wfd-danger);
+  color: var(--wfd-danger);
+}
+
+.secondary:hover:not(:disabled),
+.text:hover:not(:disabled),
+.danger:hover:not(:disabled) {
+  background: var(--wfd-sunken);
+}
+
+.primary:active:not(:disabled) {
+  background: var(--wfd-confirm);
+}

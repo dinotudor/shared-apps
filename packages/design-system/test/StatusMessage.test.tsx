@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Button, StatusMessage } from "../src/index.ts";
 import { all, get, render } from "./render.ts";
+import styles from "../src/components/StatusMessage.module.css";
 
 describe("StatusMessage", () => {
   it("renders a title, body text and a decorative icon", async () => {
@@ -9,10 +10,10 @@ describe("StatusMessage", () => {
         The address may have changed.
       </StatusMessage>,
     );
-    const status = get(screen, ".wfd-status");
+    const status = get(screen, `.${styles.status}`);
     expect(get(status, "h2").textContent).toBe("Page not found");
     // A div, so the body can hold block content.
-    expect(get(status, "div.wfd-status__body").textContent).toBe("The address may have changed.");
+    expect(get(status, `div.${styles.body}`).textContent).toBe("The address may have changed.");
     expect(get(status, "use").getAttribute("href")).toMatch(/#i-search$/);
     // The title says it all, so the icon is hidden from screen readers.
     expect(get(status, "svg").getAttribute("aria-hidden")).toBe("true");
@@ -26,7 +27,7 @@ describe("StatusMessage", () => {
 
   it("shows the decorative logo mark when no icon is given", async () => {
     const { screen } = await render(<StatusMessage title="No dishes yet" />);
-    const status = get(screen, ".wfd-status");
+    const status = get(screen, `.${styles.status}`);
     expect(all(status, "svg")).toHaveLength(0);
     const images = all<HTMLImageElement>(status, "img");
     expect(images.length).toBeGreaterThan(0);
@@ -40,8 +41,8 @@ describe("StatusMessage", () => {
         <Button q:slot="action">Back to home</Button>
       </StatusMessage>,
     );
-    const action = get(screen, ".wfd-status__action");
+    const action = get(screen, `.${styles.action}`);
     expect(get(action, "button").textContent).toBe("Back to home");
-    expect(get(screen, ".wfd-status__body").textContent).toBe("The address may have changed.");
+    expect(get(screen, `.${styles.body}`).textContent).toBe("The address may have changed.");
   });
 });

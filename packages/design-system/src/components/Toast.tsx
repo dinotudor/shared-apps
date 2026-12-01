@@ -1,6 +1,7 @@
 import { component$, Slot, useSignal, useVisibleTask$, type Signal } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
 import { Icon } from "./Icon.tsx";
+import styles from "./Toast.module.css";
 
 export type ToastProps = {
   /** Shows the toast while true. The toast sets it to false when it closes. */
@@ -54,10 +55,10 @@ export const Toast = component$<ToastProps>((props) => {
   );
 
   return (
-    <div class="wfd-toast-region" role="status">
+    <div class={styles.region} role="status">
       {open.value && (
         <div
-          class="wfd-toast"
+          class={styles.toast}
           onFocusIn$={() => {
             focused.value = true;
           }}
@@ -71,12 +72,12 @@ export const Toast = component$<ToastProps>((props) => {
             hovered.value = false;
           }}
         >
-          <div class="wfd-toast__message">
+          <div class={styles.message}>
             <Slot />
           </div>
           <button
             type="button"
-            class="wfd-toast__close"
+            class={styles.close}
             aria-label={labels.close}
             onClick$={() => {
               open.value = false;

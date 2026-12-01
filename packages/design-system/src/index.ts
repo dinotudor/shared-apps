@@ -3,7 +3,7 @@ export type { IconName, IconProps } from "./components/Icon.tsx";
 export { tokens, vars } from "./tokens.ts";
 export { Logo } from "./components/Logo.tsx";
 export type { LogoProps } from "./components/Logo.tsx";
-export { Button, ButtonVariant } from "./components/Button.tsx";
+export { Button, ButtonVariant, buttonClass } from "./components/Button.tsx";
 export type { ButtonProps } from "./components/Button.tsx";
 export { Card } from "./components/Card.tsx";
 export type { CardProps } from "./components/Card.tsx";

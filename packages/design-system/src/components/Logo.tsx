@@ -4,6 +4,7 @@ import lockupLight from "../../brand/wfd-lockup-light.svg?url";
 import markDark from "../../brand/wfd-mark-dark.svg?url";
 import markLight from "../../brand/wfd-mark-light.svg?url";
 import { useLabels } from "../labels.ts";
+import styles from "./Logo.module.css";
 
 const FILES = {
   mark: { light: markLight, dark: markDark, ratio: 1 },
@@ -20,7 +21,7 @@ export type LogoProps = {
   decorative?: boolean;
 };
 
-// Both versions are rendered; styles.css shows the one that matches the active theme
+// Both versions are rendered; Logo.module.css shows the one that matches the active theme
 // (system preference or data-theme), the same rule the colour tokens follow.
 export const Logo = component$<LogoProps>(({ variant, height = 30, decorative = false }) => {
   const files = FILES[variant];
@@ -32,7 +33,7 @@ export const Logo = component$<LogoProps>(({ variant, height = 30, decorative = 
       {(["light", "dark"] as const).map((mode) => (
         <img
           key={mode}
-          class={["wfd-logo", `wfd-logo--${mode}`]}
+          class={[styles.logo, styles[mode]]}
           src={files[mode]}
           alt={alt}
           width={width}

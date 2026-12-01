@@ -3,6 +3,7 @@ import type { PropsOf } from "@qwik.dev/core";
 import { describe, expect, it } from "vitest";
 import { BottomNav } from "../src/index.ts";
 import { all, get, render } from "./render.ts";
+import styles from "../src/components/BottomNav.module.css";
 
 const items = [
   { href: "/week", label: "Week", icon: "week" },
@@ -12,7 +13,7 @@ const items = [
 describe("BottomNav", () => {
   it("renders a labelled navigation landmark with a visible label for each destination", async () => {
     const { screen } = await render(<BottomNav items={[...items]} current="/week" />);
-    const nav = get(screen, "nav.wfd-bottom-nav");
+    const nav = get(screen, `nav.${styles.bottomNav}`);
     expect(nav.getAttribute("aria-label")).toBe("Main navigation");
     const links = all<HTMLAnchorElement>(nav, "a");
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/week", "/dishes"]);
@@ -71,6 +72,6 @@ describe("BottomNav", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/week", "/dishes"]);
     expect(links.map((link) => link.textContent)).toEqual(["Week", "Dishes"]);
     expect(links.map((link) => link.getAttribute("aria-current"))).toEqual([null, "page"]);
-    expect(links[0]?.className).toBe("wfd-bottom-nav__link");
+    expect(links[0]?.className).toBe(styles.link);
   });
 });

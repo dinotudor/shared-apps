@@ -1,5 +1,6 @@
 import { component$, type QRL } from "@qwik.dev/core";
 import { Icon } from "./Icon.tsx";
+import styles from "./Checkbox.module.css";
 
 export type CheckboxProps = {
   label: string;
@@ -15,9 +16,9 @@ export type CheckboxProps = {
 /** A native checkbox inside its label, so the whole row (at least 44 px) is the touch target. */
 export const Checkbox = component$<CheckboxProps>(
   ({ label, hint, name, value, checked = false, disabled = false, onChange$ }) => (
-    <label class="wfd-checkbox">
+    <label class={styles.checkbox}>
       <input
-        class="wfd-checkbox__input"
+        class={styles.input}
         type="checkbox"
         name={name}
         value={value}
@@ -25,11 +26,11 @@ export const Checkbox = component$<CheckboxProps>(
         disabled={disabled}
         onChange$={(_, input) => onChange$?.(input.checked)}
       />
-      <span class="wfd-checkbox__box" aria-hidden="true">
+      <span class={styles.box} aria-hidden="true">
         <Icon name="check" size={16} />
       </span>
-      <span class="wfd-checkbox__label">{label}</span>
-      {hint && <small class="wfd-checkbox__hint">{hint}</small>}
+      <span>{label}</span>
+      {hint && <small class={styles.hint}>{hint}</small>}
     </label>
   ),
 );

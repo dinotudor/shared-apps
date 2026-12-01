@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { OfflineNotice, useLabelsProvider } from "../src/index.ts";
 import type { DesignSystemLabels } from "../src/index.ts";
 import { get, render } from "./render.ts";
+import styles from "../src/components/Alert.module.css";
 
 const PIRATE: DesignSystemLabels = {
   appName: "Grub?",
@@ -29,7 +30,7 @@ describe("useLabelsProvider", () => {
         <OfflineNotice />
       </WithLabels>,
     );
-    expect(get(screen, ".wfd-alert__title").textContent).toBe("Becalmed.");
-    expect(get(screen, ".wfd-alert__body").textContent).toBe("What ye saw stays aboard.");
+    expect(get(screen, `.${styles.title}`).textContent).toBe("Becalmed.");
+    expect(get(screen, `.${styles.body}`).textContent).toBe("What ye saw stays aboard.");
   });
 });

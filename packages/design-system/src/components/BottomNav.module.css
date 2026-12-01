@@ -1,0 +1,43 @@
+.bottomNav {
+  border-top: 1px solid var(--wfd-border);
+  background: var(--wfd-surface);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.list {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  color: var(--wfd-text-muted);
+  font: 600 var(--sl-text-xs) / var(--sl-leading-xs) var(--wfd-font-ui);
+  text-decoration: none;
+}
+
+.indicator {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 30px;
+  border-radius: var(--wfd-radius-full);
+}
+
+.link[aria-current="page"] {
+  color: var(--wfd-action);
+}
+
+/* The pill marks the current item beyond colour. */
+.link[aria-current="page"] .indicator {
+  background: var(--wfd-selected);
+}

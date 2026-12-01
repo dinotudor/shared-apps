@@ -1,6 +1,7 @@
 import { component$, Slot, useId, useSignal, useVisibleTask$, type Signal } from "@qwik.dev/core";
 import { useLabels } from "../labels.ts";
 import { Icon } from "./Icon.tsx";
+import styles from "./Modal.module.css";
 
 export type ModalProps = {
   /** Shows the modal while true. Closing it (button, Esc) sets it to false. */
@@ -35,19 +36,19 @@ const Modal = component$<ModalProps & { placement: Placement }>(({ open, title, 
   return (
     <dialog
       ref={dialog}
-      class={["wfd-modal", `wfd-modal--${placement}`]}
+      class={[styles.modal, styles[placement]]}
       aria-labelledby={titleId}
       onClose$={() => {
         open.value = false;
       }}
     >
-      <header class="wfd-modal__header">
-        <h2 id={titleId} class="wfd-modal__title">
+      <header class={styles.header}>
+        <h2 id={titleId} class={styles.title}>
           {title}
         </h2>
         <button
           type="button"
-          class="wfd-modal__close"
+          class={styles.close}
           aria-label={labels.close}
           onClick$={() => {
             open.value = false;
@@ -56,10 +57,10 @@ const Modal = component$<ModalProps & { placement: Placement }>(({ open, title, 
           <Icon name="close" size={20} />
         </button>
       </header>
-      <div class="wfd-modal__body">
+      <div class={styles.body}>
         <Slot />
       </div>
-      <div class="wfd-modal__actions">
+      <div class={styles.actions}>
         <Slot name="actions" />
       </div>
     </dialog>

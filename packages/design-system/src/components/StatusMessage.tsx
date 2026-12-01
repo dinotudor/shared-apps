@@ -1,6 +1,7 @@
 import { component$, Slot } from "@qwik.dev/core";
 import { Icon, type IconName } from "./Icon.tsx";
 import { Logo } from "./Logo.tsx";
+import styles from "./StatusMessage.module.css";
 
 export type StatusMessageProps = {
   title: string;
@@ -18,15 +19,15 @@ export type StatusMessageProps = {
 export const StatusMessage = component$<StatusMessageProps>(({ title, icon, level = 2 }) => {
   const Heading = `h${String(level)}` as "h2";
   return (
-    <div class="wfd-status">
-      <span class="wfd-status__visual">
+    <div class={styles.status}>
+      <span class={styles.visual}>
         {icon ? <Icon name={icon} /> : <Logo variant="mark" height={40} decorative />}
       </span>
-      <Heading class="wfd-status__title">{title}</Heading>
-      <div class="wfd-status__body">
+      <Heading class={styles.title}>{title}</Heading>
+      <div class={styles.body}>
         <Slot />
       </div>
-      <div class="wfd-status__action">
+      <div class={styles.action}>
         <Slot name="action" />
       </div>
     </div>
