@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { LogController } from "fastify";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { AnyTRPCRouter } from "@trpc/server";
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
@@ -54,7 +54,7 @@ export const buildApp = (
     },
     // Fastify's two lines per request (incoming, completed) are replaced by one: the
     // onResponse hook below, or a tRPC call's own line.
-    disableRequestLogging: true,
+    logController: new LogController({ disableRequestLogging: true }),
     // Batched tRPC calls put every procedure name in one path segment
     // (/trpc/a,b,c); Fastify's default limit of 100 characters rejects them.
     routerOptions: { maxParamLength: 5000 },

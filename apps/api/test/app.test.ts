@@ -44,6 +44,21 @@ describe("api", () => {
     expect(response.json()).toEqual({ status: "ok" });
   });
 
+  it("starts without Fastify deprecation warnings", async () => {
+    const warnings: Error[] = [];
+    const collect = (warning: Error) => void warnings.push(warning);
+    process.on("warning", collect);
+    try {
+      await startApp();
+      // Node emits warnings on a later tick.
+      await new Promise((resolve) => setImmediate(resolve));
+    } finally {
+      process.off("warning", collect);
+    }
+
+    expect(warnings.filter((warning) => warning.name === "FastifyDeprecation")).toEqual([]);
+  });
+
   it("answers the health.ping tRPC query at /trpc with { ok: true }", async () => {
     const api = await startApp();
 
