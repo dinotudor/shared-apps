@@ -45,6 +45,8 @@ describe("api", () => {
   });
 
   it("starts without Fastify deprecation warnings", async () => {
+    // Catches warnings Fastify emits every time, as FSTDEP023 is. A once-per-process one
+    // could already have fired in an earlier test of this file.
     const warnings: Error[] = [];
     const collect = (warning: Error) => void warnings.push(warning);
     process.on("warning", collect);
@@ -114,7 +116,10 @@ describe("api", () => {
 
 describe("request logs", () => {
   /** Starts an API that logs at info level, and returns its log lines. */
-  const startLogging = async (router: AppDependencies["router"] = appRouter) => {
+  const startLogging = async (
+    overrides: Partial<AppDependencies> = {},
+    addRoutes: (api: FastifyInstance) => void = () => undefined,
+  ) => {
     const lines: string[] = [];
     app = buildApp(
       { logLevel: "info" },
@@ -123,10 +128,12 @@ describe("request logs", () => {
         jobs,
         auth,
         membership,
-        router,
+        router: appRouter,
         logStream: { write: (line) => void lines.push(line) },
+        ...overrides,
       },
     );
+    addRoutes(app);
     await app.ready();
     return { api: app, lines };
   };
@@ -155,14 +162,14 @@ describe("request logs", () => {
   });
 
   it("logs each tRPC query and mutation once, tied to its request", async () => {
-    const { api, lines } = await startLogging(
-      router({
+    const { api, lines } = await startLogging({
+      router: router({
         things: router({
           list: publicProcedure.query(() => []),
           add: publicProcedure.mutation(() => "added"),
         }),
       }),
-    );
+    });
 
     await api.inject({ method: "GET", url: "/trpc/things.list" });
     await api.inject({ method: "POST", url: "/trpc/things.add", payload: {} });
@@ -179,13 +186,13 @@ describe("request logs", () => {
   });
 
   it("logs an unexpected procedure error once at error level, beside its call line", async () => {
-    const { api, lines } = await startLogging(
-      router({
+    const { api, lines } = await startLogging({
+      router: router({
         broken: publicProcedure.query(() => {
           throw new Error("database unreachable");
         }),
       }),
-    );
+    });
 
     await api.inject({ method: "GET", url: "/trpc/broken" });
 
@@ -220,6 +227,35 @@ describe("request logs", () => {
 
     expect(line).not.toHaveProperty("pid");
     expect(line).not.toHaveProperty("hostname");
+  });
+
+  it("logs an error a route outside tRPC throws, in full, with its request id", async () => {
+    const { api, lines } = await startLogging({}, (routes) => {
+      routes.get("/kaboom", () => {
+        throw new Error("kaboom");
+      });
+    });
+
+    await api.inject({ method: "GET", url: "/kaboom?token=secret-token" });
+
+    const errors = parse(lines).filter((line) => line.level >= 50);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.reqId).toEqual(expect.any(String));
+    expect(JSON.stringify(errors[0]?.err)).toContain("kaboom");
+    expect(JSON.stringify(lines)).not.toContain("secret-token");
+  });
+
+  it("logs a session check that fails before any procedure runs, with its request id", async () => {
+    const { api, lines } = await startLogging({
+      auth: { ...auth, getSession: () => Promise.reject(new Error("database unreachable")) },
+    });
+
+    await api.inject({ method: "GET", url: "/trpc/health.ping" });
+
+    const errors = parse(lines).filter((line) => line.level >= 50);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.reqId).toEqual(expect.any(String));
+    expect(JSON.stringify(errors[0]?.err)).toContain("database unreachable");
   });
 
   it("does not log health checks, which the host sends every few seconds", async () => {

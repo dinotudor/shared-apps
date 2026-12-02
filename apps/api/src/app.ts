@@ -1,5 +1,5 @@
 import Fastify, { LogController } from "fastify";
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { AnyTRPCRouter } from "@trpc/server";
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import type { FastifyTRPCPluginOptions } from "@trpc/server/adapters/fastify";
@@ -27,6 +27,26 @@ export const serializeRequest = (request: FastifyRequest) => ({
   remotePort: request.socket.remotePort,
 });
 
+/**
+ * Fastify's request logging, minus its two lines per request (incoming, completed): the
+ * onResponse hook in buildApp, or a tRPC call's own line, replaces them. Overridden one
+ * by one, because `disableRequestLogging` would also silence Fastify's log of a route's
+ * 5xx error with its stack.
+ */
+class OneLinePerRequest extends LogController {
+  override incomingRequest(): void {
+    // Replaced by the onResponse hook in buildApp.
+  }
+
+  override requestCompleted(
+    error: Error | null | undefined,
+    ...rest: [FastifyRequest, FastifyReply, Record<string, unknown>?]
+  ): void {
+    // Only a failure here is news: the onResponse hook logs every completed request.
+    if (error) super.requestCompleted(error, ...rest);
+  }
+}
+
 export type AppDependencies = {
   // Only closed here: the modules hold the connection, through main.ts.
   database: Pick<DatabaseHandle, "close">;
@@ -52,9 +72,7 @@ export const buildApp = (
       serializers: { req: serializeRequest },
       ...(logStream ? { stream: logStream } : {}),
     },
-    // Fastify's two lines per request (incoming, completed) are replaced by one: the
-    // onResponse hook below, or a tRPC call's own line.
-    logController: new LogController({ disableRequestLogging: true }),
+    logController: new OneLinePerRequest(),
     // Batched tRPC calls put every procedure name in one path segment
     // (/trpc/a,b,c); Fastify's default limit of 100 characters rejects them.
     routerOptions: { maxParamLength: 5000 },
@@ -109,14 +127,12 @@ export const buildApp = (
         log: req.log,
       };
     },
-    onError: ({ error, path, ctx }) => {
+    onError: ({ error, path, req }) => {
       // Only unexpected failures: client errors (bad input, unknown path) are not ours.
-      // Through the request's logger when there is a context, so the line carries the same
-      // request id as the call's own line. There is none when createContext itself failed.
+      // Through the request's logger, so the line carries the request id: the same as the
+      // call's own line, or the only line when createContext failed before any call ran.
       if (error.code === "INTERNAL_SERVER_ERROR") {
-        // The options are typed for any router, so tRPC types ctx as any: it is ours, above.
-        const context = ctx as Context | undefined;
-        (context?.log ?? app.log).error({ err: error, path }, "tRPC procedure failed");
+        req.log.error({ err: error, path }, "tRPC procedure failed");
       }
     },
   };
