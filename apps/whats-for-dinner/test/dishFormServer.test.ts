@@ -101,7 +101,7 @@ describe("saveDish: creating a dish", () => {
 });
 
 describe("saveDish: editing a dish", () => {
-  it("updates the dish, keeping its ingredients' ids, and goes to the dishes", async () => {
+  it("updates the dish, keeping its ingredients' ids, and goes to the dish's page", async () => {
     const update = vi.fn(() => Promise.resolve());
 
     const outcome = await saveDish(clientWith({ update }), DISH_ID, moqueca, vi.fn());
@@ -115,7 +115,7 @@ describe("saveDish: editing a dish", () => {
         { name: "Leite de coco", quantity: null },
       ],
     });
-    expect(outcome).toEqual({ ok: true, redirectTo: "/dishes/" });
+    expect(outcome).toEqual({ ok: true, redirectTo: `/dishes/${DISH_ID}/` });
   });
 
   it("says the dish no longer exists when someone deleted it meanwhile", async () => {

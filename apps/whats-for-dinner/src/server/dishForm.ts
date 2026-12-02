@@ -1,6 +1,6 @@
 import { readDishForm } from "../dishes/dishForm.ts";
 import type { DishFormErrors, DishFormValues } from "../dishes/dishForm.ts";
-import { DISHES_PATH, dishesHref } from "../dishes/paths.ts";
+import { DISHES_PATH, dishPath, dishesHref } from "../dishes/paths.ts";
 import type { ApiClient } from "./api.ts";
 
 type DishesApi = Pick<ApiClient, "dishes">;
@@ -77,8 +77,8 @@ export const loadDishForm = async (
 /**
  * Saves the posted form: creates a dish when `id` is null, otherwise updates that dish,
  * keeping the ids of the ingredients it already has (docs/adr/0007). Invalid input never
- * reaches the API. Afterwards the page goes to Dishes: a new dish is listed newest first,
- * so it shows at the top.
+ * reaches the API. Afterwards a new dish goes to Dishes, listed newest first so it shows
+ * at the top, and an edited dish goes to its own page.
  */
 export const saveDish = async (
   api: DishesApi,
@@ -94,7 +94,7 @@ export const saveDish = async (
       return { ok: true, redirectTo: dishesHref({ search: "", sort: "recent" }) };
     }
     await api.dishes.update.mutate({ id, ...form.input });
-    return { ok: true, redirectTo: DISHES_PATH };
+    return { ok: true, redirectTo: dishPath(id) };
   } catch (error) {
     const notFound = isDishNotFound(error);
     if (!notFound) report(error);
