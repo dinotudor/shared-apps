@@ -52,7 +52,7 @@ const callLine = (entry: Entry) => {
     paint(failed ? "red" : "yellow", `tRPC ${text(entry.path)}`),
     text(entry.type),
     failed ? paint("red", text(entry.outcome)) : text(entry.outcome),
-    ms(entry.durationMs),
+    ms(entry.procedureMs),
     paint("dim", viewer),
   ];
 };

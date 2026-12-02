@@ -52,10 +52,10 @@ describe("call logs", () => {
 
     expect(lines).toHaveLength(1);
     const { level, fields } = lines[0] ?? {};
-    const { durationMs, ...rest } = fields;
+    const { procedureMs, ...rest } = fields;
     expect(level).toBe("info");
     expect(rest).toEqual({ path: "things.list", type: "query", viewerId: "user-1", outcome: "ok" });
-    expect(durationMs).toBeTypeOf("number");
+    expect(procedureMs).toBeTypeOf("number");
   });
 
   it("logs a mutation once, without its input or output", async () => {

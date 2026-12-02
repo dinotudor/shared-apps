@@ -65,7 +65,9 @@ const logCall = t.middleware(async ({ ctx, path, type, next }) => {
     path,
     type,
     viewerId: ctx.viewer?.id ?? null,
-    durationMs: Math.round((performance.now() - start) * 10) / 10,
+    // The procedure and its middlewares only: the session check in createContext runs
+    // before any middleware. The whole request's time is on Fastify's side.
+    procedureMs: Math.round((performance.now() - start) * 10) / 10,
     outcome: result.ok ? "ok" : result.error.code,
   };
   if (result.ok) ctx.log?.info(fields, "tRPC call");
