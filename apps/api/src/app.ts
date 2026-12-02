@@ -11,14 +11,17 @@ import type { Membership } from "@shared-apps/membership";
 import { registerAuthRoute, toHeaders } from "./authRoute.ts";
 import type { Config } from "./config.ts";
 
+/** A request's path, without its query string. */
+const pathOf = (request: FastifyRequest) => request.url.split("?")[0];
+
 /**
- * The request as it goes into the log, without its query string: tRPC queries carry
+ * The request as Fastify's own error logs show it, without its query string: tRPC queries carry
  * their input there (names, emails, search text), and Google's callback under /api/auth
  * carries the one-time OAuth `code` and `state`.
  */
 export const serializeRequest = (request: FastifyRequest) => ({
   method: request.method,
-  url: request.url.split("?")[0],
+  url: pathOf(request),
   host: request.host,
   remoteAddress: request.ip,
   remotePort: request.socket.remotePort,
@@ -44,9 +47,14 @@ export const buildApp = (
   const app = Fastify({
     logger: {
       level: config.logLevel,
+      // pid and hostname: one process in one container, so they say nothing.
+      base: null,
       serializers: { req: serializeRequest },
       ...(logStream ? { stream: logStream } : {}),
     },
+    // Fastify's two lines per request (incoming, completed) are replaced by one: the
+    // onResponse hook below, or a tRPC call's own line.
+    disableRequestLogging: true,
     // Batched tRPC calls put every procedure name in one path segment
     // (/trpc/a,b,c); Fastify's default limit of 100 characters rejects them.
     routerOptions: { maxParamLength: 5000 },
@@ -61,6 +69,23 @@ export const buildApp = (
   app.addHook("preClose", () => jobs.stop());
   // Every app.close() releases the pool: at shutdown, and in tests.
   app.addHook("onClose", () => database.close());
+
+  // One line per request outside tRPC (sign-in, mostly). A tRPC request is covered by
+  // its calls' lines, from api-core, so it would only repeat them.
+  app.addHook("onResponse", (request, reply, done) => {
+    if (!request.url.startsWith("/trpc/")) {
+      request.log.info(
+        {
+          method: request.method,
+          url: pathOf(request),
+          statusCode: reply.statusCode,
+          durationMs: Math.round(reply.elapsedTime * 10) / 10,
+        },
+        "request",
+      );
+    }
+    done();
+  });
 
   // Silent: the host checks health every few seconds, which would drown the real lines.
   app.get("/health", { logLevel: "silent" }, () => ({ status: "ok" }));

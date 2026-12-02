@@ -116,12 +116,13 @@ describe("request logs", () => {
     return { api: app, lines };
   };
 
-  /** Sends one GET and returns everything logged, as one string. */
-  const logsOf = async (url: string) => {
+  /** Sends one GET and returns the lines it logged. */
+  const linesOf = async (url: string) => {
     const { api, lines } = await startLogging();
     await api.inject({ method: "GET", url });
-    return lines.join("\n");
+    return lines;
   };
+  const logsOf = async (url: string) => (await linesOf(url)).join("\n");
 
   type LogLine = { level: number; reqId?: string; msg: string; [field: string]: unknown };
   const parse = (lines: string[]) => lines.map((line) => JSON.parse(line) as LogLine);
@@ -133,7 +134,7 @@ describe("request logs", () => {
 
     const logged = await logsOf(`/trpc/health.ping?input=${input}`);
 
-    expect(logged).toContain("/trpc/health.ping");
+    expect(logged).toContain("health.ping");
     expect(logged).not.toContain("ana");
     expect(logged).not.toContain("input=");
   });
@@ -156,10 +157,10 @@ describe("request logs", () => {
       { level: 30, path: "things.list", type: "query", viewerId: null, outcome: "ok" },
       { level: 30, path: "things.add", type: "mutation", viewerId: null, outcome: "ok" },
     ]);
-    const requestIds = parse(lines)
-      .filter((line) => line.msg === "incoming request")
-      .map((line) => line.reqId);
-    expect(calls.map((line) => line.reqId)).toEqual(requestIds);
+    const [first, second] = calls.map((line) => line.reqId);
+    expect(first).toEqual(expect.any(String));
+    expect(second).toEqual(expect.any(String));
+    expect(first).not.toBe(second);
   });
 
   it("logs an unexpected procedure error once at error level, beside its call line", async () => {
@@ -180,6 +181,30 @@ describe("request logs", () => {
     expect(calls).toMatchObject([{ level: 40, path: "broken", outcome: "INTERNAL_SERVER_ERROR" }]);
     expect(errors[0]?.reqId).toBeDefined();
     expect(errors[0]?.reqId).toBe(calls[0]?.reqId);
+  });
+
+  it("logs a tRPC call as its one line, without Fastify's request lines", async () => {
+    const lines = parse(await linesOf("/trpc/health.ping"));
+
+    expect(lines.map((line) => line.msg)).toEqual(["tRPC call"]);
+  });
+
+  it("logs a request outside tRPC as one line, without its query string", async () => {
+    // Google's callback carries the one-time OAuth code in its query string.
+    const lines = parse(await linesOf("/api/auth/callback/google?code=secret-code&state=s"));
+
+    expect(lines).toMatchObject([
+      { msg: "request", method: "GET", url: "/api/auth/callback/google", statusCode: 404 },
+    ]);
+    expect(lines[0]?.durationMs).toBeTypeOf("number");
+    expect(JSON.stringify(lines)).not.toContain("secret-code");
+  });
+
+  it("leaves out pid and hostname, which say nothing in a single container", async () => {
+    const [line] = parse(await linesOf("/trpc/health.ping"));
+
+    expect(line).not.toHaveProperty("pid");
+    expect(line).not.toHaveProperty("hostname");
   });
 
   it("does not log health checks, which the host sends every few seconds", async () => {
