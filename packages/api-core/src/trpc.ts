@@ -14,10 +14,10 @@ export type Context = {
   isMemberOf: (app: App) => Promise<boolean>;
   /**
    * Where each call logs its one line: apps/api passes the request's Pino logger, so the
-   * line carries the request id. Optional, so tests that call procedures directly don't
-   * have to pass one: they then log nothing.
+   * line carries the request id. Required, so an app can't drop every call's line by
+   * forgetting it; code that calls procedures directly passes `silentCallLogger`.
    */
-  log?: CallLogger;
+  log: CallLogger;
 };
 
 /**
@@ -29,6 +29,11 @@ export type CallLogger = {
   warn: (fields: Record<string, unknown>, message: string) => void;
   error: (fields: Record<string, unknown>, message: string) => void;
 };
+
+const ignore = () => undefined;
+
+/** Logs nothing: for tests and scripts that call procedures directly. */
+export const silentCallLogger: CallLogger = { info: ignore, warn: ignore, error: ignore };
 
 const t = initTRPC.context<Context>().create({
   // isDev is fixed: tRPC's default reads NODE_ENV (env access outside apps/api,
@@ -70,8 +75,8 @@ const logCall = t.middleware(async ({ ctx, path, type, next }) => {
     procedureMs: Math.round((performance.now() - start) * 10) / 10,
     outcome: result.ok ? "ok" : result.error.code,
   };
-  if (result.ok) ctx.log?.info(fields, "tRPC call");
-  else ctx.log?.warn(fields, "tRPC call failed");
+  if (result.ok) ctx.log.info(fields, "tRPC call");
+  else ctx.log.warn(fields, "tRPC call failed");
   return result;
 });
 

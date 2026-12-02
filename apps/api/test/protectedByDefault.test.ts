@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { describe, expect, it } from "vitest";
-import { createCallerFactory } from "@shared-apps/api-core";
+import { createCallerFactory, silentCallLogger } from "@shared-apps/api-core";
 import { createAppRouter } from "../src/router.ts";
 import { testModules } from "./support/testModules.ts";
 
@@ -18,6 +18,7 @@ const callSignedOut = (path: string): Promise<unknown> => {
   const caller: unknown = createCallerFactory(appRouter)({
     viewer: null,
     isMemberOf: () => Promise.resolve(false),
+    log: silentCallLogger,
   });
   const procedure = path
     .split(".")
