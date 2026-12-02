@@ -97,10 +97,15 @@ export const readDishForm = (posted: unknown): DishFormResult => {
         ...(quantityProblem ? { quantity: quantityProblem } : {}),
       };
     }
-    ingredients.push({ ...(row.id ? { id: row.id } : {}), name: rowName, quantity: quantity || null });
+    ingredients.push({
+      ...(row.id ? { id: row.id } : {}),
+      name: rowName,
+      quantity: quantity || null,
+    });
   }
 
-  const valid = !errors.name && !errors.instructions && Object.keys(errors.ingredients).length === 0;
+  const valid =
+    !errors.name && !errors.instructions && Object.keys(errors.ingredients).length === 0;
   return valid
     ? { ok: true, values, input: { name, instructions, ingredients } }
     : { ok: false, values, errors };

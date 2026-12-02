@@ -22,12 +22,12 @@ describe("readDishForm", () => {
     );
 
     expect(result.ok && result.input).toEqual({
-        name: "Lasanha de berinjela",
-        instructions: "Grelhe a berinjela.",
-        ingredients: [
-          { name: "Berinjela", quantity: "2 un" },
-          { name: "Ricota", quantity: null },
-        ],
+      name: "Lasanha de berinjela",
+      instructions: "Grelhe a berinjela.",
+      ingredients: [
+        { name: "Berinjela", quantity: "2 un" },
+        { name: "Ricota", quantity: null },
+      ],
     });
   });
 

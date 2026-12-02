@@ -1,0 +1,50 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Wireframe 6: a muted box with the camera icon, the whole box the touch target. */
+.target {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 110px;
+  overflow: hidden;
+  border: 1px solid var(--wfd-border);
+  border-radius: var(--wfd-radius-lg);
+  background: var(--wfd-sunken);
+  color: var(--wfd-text-muted);
+  cursor: pointer;
+}
+
+.target:focus-within {
+  outline: 2px solid var(--wfd-action);
+  outline-offset: 2px;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Over the photo, the label sits on a surface so it stays readable. */
+.label {
+  position: relative;
+  padding: 2px 8px;
+  border-radius: var(--wfd-radius-sm);
+  background: var(--wfd-surface);
+  font: 400 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-ui);
+}
+
+.hint {
+  margin: 0;
+  color: var(--wfd-text-muted);
+  font: 400 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-ui);
+}
