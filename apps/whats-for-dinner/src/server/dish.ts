@@ -1,5 +1,5 @@
 import { TRPCClientError } from "@trpc/client";
-import type { DishDetail, DishPage, FamilyScore } from "../dishes/model.ts";
+import type { DishDetail, DishPage, MemberRating } from "../dishes/model.ts";
 import type { ApiClient } from "./api.ts";
 
 type MembersInput = Parameters<ApiClient["members"]["list"]["query"]>[0];
@@ -18,19 +18,23 @@ const isDishNotFound = (error: unknown): boolean =>
   (error.data as { domainCode?: unknown } | undefined)?.domainCode === "dish_not_found";
 
 /** Named members first, by name, then anyone who is no longer a member. */
-const byName = (a: FamilyScore, b: FamilyScore): number => {
+const byName = (a: MemberRating, b: MemberRating): number => {
   if (a.name === null || b.name === null) return a.name === null ? (b.name === null ? 0 : 1) : -1;
   return a.name.localeCompare(b.name) || a.userId.localeCompare(b.userId);
 };
 
 /** Everyone but the viewer who scored the dish or is fed up with it. */
-const familyOf = (dish: Dish, viewerId: string, names: Map<string, string>): FamilyScore[] => {
-  const family = new Map<string, FamilyScore>();
-  const entry = (userId: string): FamilyScore => {
-    const found = family.get(userId);
+const otherMembersOf = (
+  dish: Dish,
+  viewerId: string,
+  names: Map<string, string>,
+): MemberRating[] => {
+  const members = new Map<string, MemberRating>();
+  const entry = (userId: string): MemberRating => {
+    const found = members.get(userId);
     if (found) return found;
     const created = { userId, name: names.get(userId) ?? null, score: null, fedUp: false };
-    family.set(userId, created);
+    members.set(userId, created);
     return created;
   };
   for (const { userId, score } of dish.scores) {
@@ -39,7 +43,7 @@ const familyOf = (dish: Dish, viewerId: string, names: Map<string, string>): Fam
   for (const { userId } of dish.fedUp) {
     if (userId !== viewerId) entry(userId).fedUp = true;
   }
-  return [...family.values()].sort(byName);
+  return [...members.values()].sort(byName);
 };
 
 const detailOf = (dish: Dish, viewerId: string, names: Map<string, string>): DishDetail => ({
@@ -53,7 +57,7 @@ const detailOf = (dish: Dish, viewerId: string, names: Map<string, string>): Dis
   averageScore: dish.averageScore,
   viewerScore: dish.viewerScore,
   viewerFedUpUntil: dish.fedUp.find(({ userId }) => userId === viewerId)?.until ?? null,
-  family: familyOf(dish, viewerId, names),
+  otherMembers: otherMembersOf(dish, viewerId, names),
 });
 
 /**

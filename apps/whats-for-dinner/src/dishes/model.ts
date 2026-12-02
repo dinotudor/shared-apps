@@ -48,7 +48,7 @@ export type DishesPage = {
  * Another member's line under "Family scores" on the Dish page: their Score, whether they
  * are Fed up, or both.
  */
-export type FamilyScore = {
+export type MemberRating = {
   userId: string;
   /** Null for someone who is no longer a member: the API has no name for them. */
   name: string | null;
@@ -73,7 +73,7 @@ export type DishDetail = {
   /** The last day the viewer is Fed up with the dish (YYYY-MM-DD); null when they aren't. */
   viewerFedUpUntil: string | null;
   /** The other members who scored the dish or are Fed up with it, by name. */
-  family: FamilyScore[];
+  otherMembers: MemberRating[];
 };
 
 /** What the Dish page loader returns. */

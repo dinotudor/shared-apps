@@ -3,6 +3,7 @@ import { createDOM } from "@qwik.dev/core/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DishView } from "../src/components/DishView.tsx";
 import type { DishDetail, DishPage, FedUpResult } from "../src/dishes/model.ts";
+import styles from "../src/components/DishView.module.css";
 
 const lasanha = (changes: Partial<DishDetail> = {}): DishPage => ({
   ok: true,
@@ -19,7 +20,7 @@ const lasanha = (changes: Partial<DishDetail> = {}): DishPage => ({
     averageScore: 8.5,
     viewerScore: null,
     viewerFedUpUntil: null,
-    family: [],
+    otherMembers: [],
     ...changes,
   },
 });
@@ -114,13 +115,25 @@ const saveAsked = (calls: readonly unknown[], count: number) =>
     expect(calls).toHaveLength(count);
   });
 
-/** A family row as "Name: tag, tag". */
-const familyRows = (screen: HTMLElement) =>
-  Array.from(screen.querySelectorAll("[data-family] li")).map((row) => {
-    const name = text(row.querySelector("[data-name]"));
-    const tags = Array.from(row.querySelectorAll("[data-tag]")).map(text);
+/** Each line under "Family scores", as "Name: tag, tag". */
+const memberRows = (screen: HTMLElement) =>
+  Array.from(screen.querySelectorAll(`section[aria-labelledby="member-scores"] li`)).map((row) => {
+    const name = text(row.querySelector(`.${styles.memberName}`));
+    const tags = Array.from(row.querySelectorAll(`.${styles.tags} > span`)).map(text);
     return `${name ?? ""}: ${tags.join(", ")}`;
   });
+
+/** The Fed up toggle: the one button that says "Fed up". */
+const fedUpButton = (screen: HTMLElement): HTMLElement => {
+  const found = Array.from(screen.querySelectorAll("button")).find((button) =>
+    text(button)?.includes("Fed up"),
+  );
+  if (!found) throw new Error("no Fed up button");
+  return found;
+};
+
+/** The score band that is lit: the one marked current. */
+const litBand = (screen: HTMLElement) => text(get(screen, "li[aria-current=true]"));
 
 describe("DishView", () => {
   it("shows the dish's name, who created it and the family's average score", async () => {
@@ -129,6 +142,8 @@ describe("DishView", () => {
     expect(text(screen.querySelector("h1"))).toBe("Lasanha de berinjela");
     expect(screen.textContent).toContain("Created by Ana");
     expect(screen.textContent).toContain("everyone 8.5");
+    // 8.5 is in the 😍 band, as on the Dishes page.
+    expect(text(get(screen, "h1 + p"))).toMatch(/😍$/);
   });
 
   it("leaves out the creator when they are no longer a member", async () => {
@@ -140,7 +155,9 @@ describe("DishView", () => {
   it("lists the ingredients with their quantities, and the instructions", async () => {
     const { screen } = await renderView(lasanha());
 
-    const items = Array.from(screen.querySelectorAll("[data-ingredients] li")).map(text);
+    const items = Array.from(
+      screen.querySelectorAll(`section[aria-labelledby="ingredients"] li`),
+    ).map(text);
     expect(items).toEqual(["Berinjela 2", "Sal"]);
     expect(screen.textContent).toContain("Grelhe a berinjela.");
   });
@@ -165,7 +182,7 @@ describe("DishView", () => {
     const buttons = Array.from(screen.querySelectorAll(`${SCORE_GROUP} button`)).map(text);
     expect(buttons).toEqual(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
     expect(pressedScores(screen)).toEqual(["8"]);
-    expect(text(get(screen, "[data-band][aria-current=true]"))).toBe("😍 8 to 10");
+    expect(litBand(screen)).toBe("😍 8 to 10");
   });
 
   describe("rating", () => {
@@ -179,7 +196,7 @@ describe("DishView", () => {
         expect(pressedScores(screen)).toEqual(["3"]);
       });
       expect(rateCalls.map((call) => call.input)).toEqual([3]);
-      expect(text(get(screen, "[data-band][aria-current=true]"))).toBe("🤢 0 to 4");
+      expect(litBand(screen)).toBe("🤢 0 to 4");
       rateCalls[0]?.settle(true);
       await handled.done;
     });
@@ -211,39 +228,62 @@ describe("DishView", () => {
       expect(text(get(screen, "[role=alert]"))).toContain("Couldn't save your score");
     });
 
-    it("keeps the latest score when an earlier save fails after it", async () => {
+    it("saves one score at a time, sending only the latest tap once the save before ends", async () => {
       const { screen, userEvent } = await renderView(lasanha({ viewerScore: null }));
 
       const first = click(userEvent, scoreButton(screen, 5));
       await saveAsked(rateCalls, 1);
-      const second = click(userEvent, scoreButton(screen, 9));
-      await saveAsked(rateCalls, 2);
-      // The newer save succeeds first; the older one fails after it.
-      rateCalls[1]?.settle(true);
-      await sleep(20);
+      const second = click(userEvent, scoreButton(screen, 3));
+      const third = click(userEvent, scoreButton(screen, 9));
+      await eventually(() => {
+        expect(pressedScores(screen)).toEqual(["9"]);
+      });
+      // Nothing more goes out while 5 is being saved, so the API gets the scores in order.
+      expect(rateCalls).toHaveLength(1);
+
       rateCalls[0]?.settle(false);
-      // The page finishes handling either click only once both are done.
-      await Promise.all([first.done, second.done]);
+      await saveAsked(rateCalls, 2);
+      rateCalls[1]?.settle(true);
+      await Promise.all([first.done, second.done, third.done]);
       await sleep(50);
 
+      expect(rateCalls.map((call) => call.input)).toEqual([5, 9]);
       expect(pressedScores(screen)).toEqual(["9"]);
       expect(screen.querySelector("[role=alert]") ?? null).toBeNull();
+    });
+
+    it("goes back to the last saved score, not the first one, when a later save fails", async () => {
+      const { screen, userEvent } = await renderView(lasanha({ viewerScore: 8 }));
+
+      const first = click(userEvent, scoreButton(screen, 5));
+      await saveAsked(rateCalls, 1);
+      const second = click(userEvent, scoreButton(screen, 9));
+      rateCalls[0]?.settle(true);
+      await saveAsked(rateCalls, 2);
+      rateCalls[1]?.settle(false);
+      await Promise.all([first.done, second.done]);
+
+      // 5 is what the API holds now.
+      await eventually(() => {
+        expect(pressedScores(screen)).toEqual(["5"]);
+      });
+      expect(text(get(screen, "[role=alert]"))).toContain("Couldn't save your score");
     });
   });
 
   describe("fed up", () => {
     it("marks the viewer fed up and shows until when", async () => {
       const { screen, userEvent } = await renderView(lasanha());
-      expect(get(screen, "button[data-fed-up]").getAttribute("aria-pressed")).toBe("false");
+      expect(fedUpButton(screen).getAttribute("aria-pressed")).toBe("false");
 
-      const handled = click(userEvent, get(screen, "button[data-fed-up]"));
+      const handled = click(userEvent, fedUpButton(screen));
       await saveAsked(fedUpCalls, 1);
       fedUpCalls[0]?.settle({ ok: true, until: "2026-12-22" });
       await handled.done;
 
       expect(fedUpCalls.map((call) => call.input)).toEqual([true]);
       await eventually(() => {
-        const after = get(screen, "button[data-fed-up]");
+        const after = fedUpButton(screen);
         expect(after.getAttribute("aria-pressed")).toBe("true");
         expect(text(after)).toBe("🤢 Fed up until December 22 · Undo");
       });
@@ -252,21 +292,21 @@ describe("DishView", () => {
     it("undoes the mark", async () => {
       const { screen, userEvent } = await renderView(lasanha({ viewerFedUpUntil: "2026-12-22" }));
 
-      const handled = click(userEvent, get(screen, "button[data-fed-up]"));
+      const handled = click(userEvent, fedUpButton(screen));
       await saveAsked(fedUpCalls, 1);
       fedUpCalls[0]?.settle({ ok: true, until: null });
       await handled.done;
 
       expect(fedUpCalls.map((call) => call.input)).toEqual([false]);
       await eventually(() => {
-        expect(get(screen, "button[data-fed-up]").getAttribute("aria-pressed")).toBe("false");
+        expect(fedUpButton(screen).getAttribute("aria-pressed")).toBe("false");
       });
     });
 
     it("leaves the mark as it was and says so when saving fails", async () => {
       const { screen, userEvent } = await renderView(lasanha());
 
-      const handled = click(userEvent, get(screen, "button[data-fed-up]"));
+      const handled = click(userEvent, fedUpButton(screen));
       await saveAsked(fedUpCalls, 1);
       fedUpCalls[0]?.settle({ ok: false });
       await handled.done;
@@ -274,16 +314,16 @@ describe("DishView", () => {
       await eventually(() => {
         expect(text(get(screen, "[role=alert]"))).toContain("Couldn't save");
       });
-      expect(get(screen, "button[data-fed-up]").getAttribute("aria-pressed")).toBe("false");
+      expect(fedUpButton(screen).getAttribute("aria-pressed")).toBe("false");
     });
   });
 
-  describe("family scores", () => {
+  describe("Family scores", () => {
     it("lists each member's score or fed up mark, then the viewer as You", async () => {
       const { screen } = await renderView(
         lasanha({
           viewerScore: 7,
-          family: [
+          otherMembers: [
             { userId: "a", name: "Ana", score: 9, fedUp: false },
             { userId: "b", name: "Bruno", score: null, fedUp: true },
             { userId: "c", name: "Caio", score: 2, fedUp: true },
@@ -292,7 +332,7 @@ describe("DishView", () => {
         }),
       );
 
-      expect(familyRows(screen)).toEqual([
+      expect(memberRows(screen)).toEqual([
         "Ana: 😍 9",
         "Bruno: 🤢 Fed up",
         "Caio: 🤢 2, 🤢 Fed up",
@@ -304,7 +344,7 @@ describe("DishView", () => {
     it("shows the viewer without a score when they haven't scored the dish", async () => {
       const { screen } = await renderView(lasanha({ viewerScore: null }));
 
-      expect(familyRows(screen)).toEqual(["You: no score"]);
+      expect(memberRows(screen)).toEqual(["You: no score"]);
     });
   });
 

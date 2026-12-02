@@ -2,7 +2,7 @@ import { component$, getLocale, useSignal } from "@qwik.dev/core";
 import type { QRL, Signal } from "@qwik.dev/core";
 import { _ } from "compiled-i18n";
 import { Alert, Avatar, buttonClass, Icon, StatusMessage } from "@shared-apps/design-system";
-import type { DishDetail, DishPage, FamilyScore, FedUpResult } from "../dishes/model.ts";
+import type { DishDetail, DishPage, FedUpResult } from "../dishes/model.ts";
 import { DISHES_PATH, dishEditPath } from "../dishes/paths.ts";
 import { formatAverage, SCORE_BANDS, scoreEmoji } from "../dishes/score.ts";
 import { formatDate } from "../i18n/dates.ts";
@@ -39,29 +39,42 @@ const formatDay = (day: string, locale: Locale): string =>
 
 /** A score with its emoji, such as "😍 9". The emoji only repeats the number. */
 const ScoreTag = component$<{ score: number }>(({ score }) => (
-  <span data-tag class={[styles.tag, styles.scoreTag]}>
+  <span class={[styles.tag, styles.scoreTag]}>
     <span aria-hidden="true">{scoreEmoji(score)}</span> {score}
   </span>
 ));
 
 const FedUpTag = component$(() => (
-  <span data-tag class={[styles.tag, styles.fedUpTag]}>
+  <span class={[styles.tag, styles.fedUpTag]}>
     <span aria-hidden="true">🤢</span> {_`Fed up`}
   </span>
 ));
 
+/** Says a save failed. The screen already shows what the API holds. No humour (brief 10). */
+const SaveFailed = component$<{ title: string }>(({ title }) => (
+  <div role="alert">
+    <Alert variant="warning" title={title}>
+      {_`Please try again in a moment.`}
+    </Alert>
+  </div>
+));
+
 /**
- * The 0–10 buttons and the band legend. The new score shows at once, before it is saved;
- * if saving fails it goes back to the score before. Only the latest tap's result counts, so
- * a slow failure can't undo a newer score.
+ * The 0–10 buttons and the band legend. A tapped score shows at once, before it is saved.
+ * One save runs at a time, so the API gets the scores in the order they were tapped: taps
+ * during a save only change the screen, and the latest of them is saved when that save
+ * ends. If the last save fails, the screen goes back to the last score the API accepted.
  */
 const ScoreSelector = component$<{
   score: Signal<number | null>;
   onRate$: DishViewProps["onRate$"];
 }>(({ score, onRate$ }) => {
   const failed = useSignal(false);
-  const latest = useSignal(0);
+  // The last score the API accepted: what a failed save goes back to.
   const saved = useSignal(score.value);
+  const saving = useSignal(false);
+  // A score tapped during a save, to save next. Only the latest tap is kept.
+  const next = useSignal<number | null>(null);
   const current = score.value;
   return (
     <section class={styles.card} aria-labelledby="my-score">
@@ -76,18 +89,31 @@ const ScoreSelector = component$<{
             class={styles.scoreButton}
             aria-pressed={current === value ? "true" : "false"}
             onClick$={async () => {
-              const request = latest.value + 1;
-              latest.value = request;
               failed.value = false;
               score.value = value;
-              const ok = await onRate$(value);
-              if (request !== latest.value) return;
-              if (ok) {
-                saved.value = value;
-              } else {
-                score.value = saved.value;
-                failed.value = true;
+              if (saving.value) {
+                next.value = value;
+                return;
               }
+              saving.value = true;
+              let toSave = value;
+              for (;;) {
+                const ok = await onRate$(toSave);
+                if (ok) saved.value = toSave;
+                const queued = next.value;
+                if (queued !== null) {
+                  // A newer tap: save it, whatever happened to this one.
+                  next.value = null;
+                  toSave = queued;
+                  continue;
+                }
+                if (!ok) {
+                  score.value = saved.value;
+                  failed.value = true;
+                }
+                break;
+              }
+              saving.value = false;
             }}
           >
             {value}
@@ -98,19 +124,13 @@ const ScoreSelector = component$<{
         {SCORE_BANDS.map(({ emoji, from, to }) => {
           const on = current !== null && current >= from && current <= to;
           return (
-            <li key={emoji} data-band class={styles.band} aria-current={on ? "true" : undefined}>
-              {`${emoji} ${_`${from} to ${to}`}`}
+            <li key={emoji} class={styles.band} aria-current={on ? "true" : undefined}>
+              <span aria-hidden="true">{emoji}</span> {_`${from} to ${to}`}
             </li>
           );
         })}
       </ul>
-      {failed.value && (
-        <div role="alert">
-          <Alert variant="warning" title={_`Couldn't save your score`}>
-            {_`Please try again in a moment.`}
-          </Alert>
-        </div>
-      )}
+      {failed.value && <SaveFailed title={_`Couldn't save your score`} />}
     </section>
   );
 });
@@ -128,7 +148,6 @@ const FedUpToggle = component$<{
     <div class={styles.fedUp}>
       <button
         type="button"
-        data-fed-up
         class={[buttonClass("secondary"), styles.fedUpButton]}
         aria-pressed={active ? "true" : "false"}
         disabled={busy.value}
@@ -151,34 +170,30 @@ const FedUpToggle = component$<{
           ? _`The dish leaves your suggestions for 3 weeks.`
           : _`Leaves your suggestions for 3 weeks. You can undo it.`}
       </p>
-      {failed.value && (
-        <div role="alert">
-          <Alert variant="warning" title={_`Couldn't save`}>
-            {_`Please try again in a moment.`}
-          </Alert>
-        </div>
-      )}
+      {failed.value && <SaveFailed title={_`Couldn't save`} />}
     </div>
   );
 });
 
-const FamilyRow = component$<{ member: FamilyScore }>(({ member }) => {
-  const name = member.name ?? _`Former member`;
-  return (
-    <li class={styles.familyRow}>
+/**
+ * One line under "Family scores": the member's Score, their Fed up mark, or "no score"
+ * when they have neither (only the viewer can have neither).
+ */
+const MemberRow = component$<{ name: string; score: number | null; fedUp: boolean }>(
+  ({ name, score, fedUp }) => (
+    <li class={styles.memberRow}>
       <span aria-hidden="true">
         <Avatar name={name} size={32} />
       </span>
-      <span data-name class={styles.familyName}>
-        {name}
-      </span>
+      <span class={styles.memberName}>{name}</span>
       <span class={styles.tags}>
-        {member.score !== null && <ScoreTag score={member.score} />}
-        {member.fedUp && <FedUpTag />}
+        {score !== null && <ScoreTag score={score} />}
+        {fedUp && <FedUpTag />}
+        {score === null && !fedUp && <span class={styles.tag}>{_`no score`}</span>}
       </span>
     </li>
-  );
-});
+  ),
+);
 
 const Dish = component$<{ dish: DishDetail } & Omit<DishViewProps, "page">>(
   ({ dish, link, onRate$, onFedUp$ }) => {
@@ -221,36 +236,32 @@ const Dish = component$<{ dish: DishDetail } & Omit<DishViewProps, "page">>(
 
         <div>
           <h1 class={styles.name}>{dish.name}</h1>
-          <p class={styles.meta}>{meta.join(" · ")}</p>
+          <p class={styles.meta}>
+            {meta.join(" · ")}
+            {/* The band of the average, as on the Dishes page; the number already says it. */}
+            {dish.averageScore !== null && (
+              <span aria-hidden="true"> {scoreEmoji(dish.averageScore)}</span>
+            )}
+          </p>
         </div>
 
         <ScoreSelector score={score} onRate$={onRate$} />
         <FedUpToggle until={fedUpUntil} onFedUp$={onFedUp$} locale={locale} />
 
-        <section aria-labelledby="family-scores">
-          <h2 id="family-scores" class={styles.label}>
+        <section aria-labelledby="member-scores">
+          <h2 id="member-scores" class={styles.label}>
             {_`Family scores`}
           </h2>
-          <ul class={styles.family} data-family>
-            {dish.family.map((member) => (
-              <FamilyRow key={member.userId} member={member} />
+          <ul class={styles.members}>
+            {dish.otherMembers.map((member) => (
+              <MemberRow
+                key={member.userId}
+                name={member.name ?? _`Former member`}
+                score={member.score}
+                fedUp={member.fedUp}
+              />
             ))}
-            <li class={styles.familyRow}>
-              <span aria-hidden="true">
-                <Avatar name={_`You`} size={32} />
-              </span>
-              <span data-name class={styles.familyName}>{_`You`}</span>
-              <span class={styles.tags}>
-                {score.value === null ? (
-                  <span data-tag class={styles.tag}>
-                    {_`no score`}
-                  </span>
-                ) : (
-                  <ScoreTag score={score.value} />
-                )}
-                {fedUpUntil.value !== null && <FedUpTag />}
-              </span>
-            </li>
+            <MemberRow name={_`You`} score={score.value} fedUp={fedUpUntil.value !== null} />
           </ul>
         </section>
 
@@ -261,7 +272,7 @@ const Dish = component$<{ dish: DishDetail } & Omit<DishViewProps, "page">>(
           {dish.ingredients.length === 0 ? (
             <p class={styles.empty}>{_`No ingredients yet.`}</p>
           ) : (
-            <ul class={styles.ingredients} data-ingredients>
+            <ul class={styles.ingredients}>
               {dish.ingredients.map((item) => (
                 <li key={item.id}>
                   {item.name}
@@ -288,7 +299,7 @@ const Dish = component$<{ dish: DishDetail } & Omit<DishViewProps, "page">>(
 );
 
 /**
- * The Dish page (wireframe 5): the dish, the viewer's score and Fed up mark, the family's
+ * The Dish page (wireframe 5): the dish, the viewer's score and Fed up mark, the members'
  * scores, ingredients and instructions, with not-found and error states.
  */
 export const DishView = component$<DishViewProps>(({ page, link, onRate$, onFedUp$ }) => {

@@ -138,7 +138,7 @@ describe("loadDish (Dish page loader)", () => {
     );
 
     // The viewer is left out: the page shows them as "You", from viewerScore.
-    expect(page.ok && page.dish.family).toEqual([
+    expect(page.ok && page.dish.otherMembers).toEqual([
       { userId: "user-ana", name: "Ana", score: 9, fedUp: false },
       { userId: "user-bruno", name: "Bruno", score: null, fedUp: true },
       { userId: "user-caio", name: "Caio", score: 3, fedUp: true },
@@ -163,7 +163,7 @@ describe("loadDish (Dish page loader)", () => {
       vi.fn(),
     );
 
-    expect(page.ok && page.dish.family).toEqual([
+    expect(page.ok && page.dish.otherMembers).toEqual([
       { userId: "user-bruno", name: "Bruno", score: 7, fedUp: false },
       { userId: "user-gone", name: null, score: 5, fedUp: false },
     ]);
