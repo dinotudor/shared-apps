@@ -289,9 +289,11 @@ export const DishForm = component$<DishFormProps>((props) => {
           >
             {_`Delete dish`}
           </Button>
-          {/* The guide's delete copy (brief 10): what is lost, and no undo. */}
+          {/* A soft delete (brief 3.1): the dish is hidden, not erased, and the app can't restore it. */}
           <Dialog open={confirmDelete} title={_`Delete ${dish.name}?`}>
-            <p>{_`The family's scores go too. This can't be undone.`}</p>
+            <p>
+              {_`It leaves the dish list and planning. Past days still show it, and its scores are kept. This can't be undone.`}
+            </p>
             <form
               q:slot="actions"
               class={styles.dialogActions}

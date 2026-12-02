@@ -217,7 +217,7 @@ describe("DishForm: editing and deleting", () => {
     );
   });
 
-  it("asks before deleting, with the guide's copy", async () => {
+  it("asks before deleting, and says what deleting does", async () => {
     const { screen, userEvent } = await renderEdit();
 
     const deleteButton = Array.from(screen.querySelectorAll("button")).find(
@@ -227,7 +227,10 @@ describe("DishForm: editing and deleting", () => {
 
     const dialog = screen.querySelector("dialog");
     expect(text(dialog?.querySelector("h2"))).toBe("Delete Moqueca?");
-    expect(text(dialog)).toContain("The family's scores go too. This can't be undone.");
+    // A soft delete (brief 3.1): the dish and its scores are hidden, not erased.
+    expect(text(dialog)).toContain(
+      "It leaves the dish list and planning. Past days still show it, and its scores are kept. This can't be undone.",
+    );
     const form = dialog?.querySelector(`form[action="${REMOVE.path}"]`);
     expect(form?.getAttribute("method")).toBe("post");
     expect(text(form?.querySelector('button[type="submit"]'))).toBe("Delete");
