@@ -7,5 +7,6 @@ export {
   protectedProcedure,
   publicProcedure,
   router,
+  silentCallLogger,
 } from "./trpc.ts";
-export type { Context } from "./trpc.ts";
+export type { CallLogger, Context } from "./trpc.ts";

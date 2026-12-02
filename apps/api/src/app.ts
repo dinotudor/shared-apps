@@ -1,5 +1,5 @@
-import Fastify from "fastify";
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import Fastify, { LogController } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { AnyTRPCRouter } from "@trpc/server";
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import type { FastifyTRPCPluginOptions } from "@trpc/server/adapters/fastify";
@@ -11,18 +11,41 @@ import type { Membership } from "@shared-apps/membership";
 import { registerAuthRoute, toHeaders } from "./authRoute.ts";
 import type { Config } from "./config.ts";
 
+/** A request's path, without its query string. */
+const pathOf = (request: FastifyRequest) => request.url.split("?")[0];
+
 /**
- * The request as it goes into the log, without its query string: tRPC queries carry
+ * The request as Fastify's own error logs show it, without its query string: tRPC queries carry
  * their input there (names, emails, search text), and Google's callback under /api/auth
  * carries the one-time OAuth `code` and `state`.
  */
 export const serializeRequest = (request: FastifyRequest) => ({
   method: request.method,
-  url: request.url.split("?")[0],
+  url: pathOf(request),
   host: request.host,
   remoteAddress: request.ip,
   remotePort: request.socket.remotePort,
 });
+
+/**
+ * Fastify's request logging, minus its two lines per request (incoming, completed): the
+ * onResponse hook in buildApp, or a tRPC call's own line, replaces them. Overridden one
+ * by one, because `disableRequestLogging` would also silence Fastify's log of a route's
+ * 5xx error with its stack.
+ */
+class OneLinePerRequest extends LogController {
+  override incomingRequest(): void {
+    // Replaced by the onResponse hook in buildApp.
+  }
+
+  override requestCompleted(
+    error: Error | null | undefined,
+    ...rest: [FastifyRequest, FastifyReply, Record<string, unknown>?]
+  ): void {
+    // Only a failure here is news: the onResponse hook logs every completed request.
+    if (error) super.requestCompleted(error, ...rest);
+  }
+}
 
 export type AppDependencies = {
   // Only closed here: the modules hold the connection, through main.ts.
@@ -44,9 +67,12 @@ export const buildApp = (
   const app = Fastify({
     logger: {
       level: config.logLevel,
+      // pid and hostname: one process in one container, so they say nothing.
+      base: null,
       serializers: { req: serializeRequest },
       ...(logStream ? { stream: logStream } : {}),
     },
+    logController: new OneLinePerRequest(),
     // Batched tRPC calls put every procedure name in one path segment
     // (/trpc/a,b,c); Fastify's default limit of 100 characters rejects them.
     routerOptions: { maxParamLength: 5000 },
@@ -61,6 +87,23 @@ export const buildApp = (
   app.addHook("preClose", () => jobs.stop());
   // Every app.close() releases the pool: at shutdown, and in tests.
   app.addHook("onClose", () => database.close());
+
+  // One line per request outside tRPC (sign-in, mostly). A tRPC request is covered by
+  // its calls' lines, from api-core, so it would only repeat them.
+  app.addHook("onResponse", (request, reply, done) => {
+    if (!request.url.startsWith("/trpc/")) {
+      request.log.info(
+        {
+          method: request.method,
+          url: pathOf(request),
+          statusCode: reply.statusCode,
+          durationMs: Math.round(reply.elapsedTime * 10) / 10,
+        },
+        "request",
+      );
+    }
+    done();
+  });
 
   // Silent: the host checks health every few seconds, which would drown the real lines.
   app.get("/health", { logLevel: "silent" }, () => ({ status: "ok" }));
@@ -80,12 +123,16 @@ export const buildApp = (
         // Bound to this call's viewer, so a procedure can't ask about someone else.
         isMemberOf: (app) =>
           viewer ? membership.isMember(app, viewer.id) : Promise.resolve(false),
+        // The request's logger, so each call's line carries its request id.
+        log: req.log,
       };
     },
-    onError: ({ error, path }) => {
+    onError: ({ error, path, req }) => {
       // Only unexpected failures: client errors (bad input, unknown path) are not ours.
+      // Through the request's logger, so the line carries the request id: the same as the
+      // call's own line, or the only line when createContext failed before any call ran.
       if (error.code === "INTERNAL_SERVER_ERROR") {
-        app.log.error({ err: error, path }, "tRPC procedure failed");
+        req.log.error({ err: error, path }, "tRPC procedure failed");
       }
     },
   };

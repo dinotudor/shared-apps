@@ -7,6 +7,7 @@ import { buildApp } from "./app.ts";
 import { ConfigError, parseConfig } from "./config.ts";
 import type { Config } from "./config.ts";
 import { heartbeat } from "./heartbeat.ts";
+import { prettyLogStream } from "./prettyLog.ts";
 import { runServer } from "./lifecycle.ts";
 import { createAppRouter } from "./router.ts";
 
@@ -62,6 +63,7 @@ const app = buildApp(config, {
   auth,
   membership,
   router: createAppRouter({ dishes }),
+  ...(config.logFormat === "pretty" ? { logStream: prettyLogStream(process.stdout) } : {}),
 });
 
 await runServer(app, {

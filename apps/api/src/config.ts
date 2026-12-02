@@ -47,6 +47,8 @@ const configSchema = z
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
+    // json in production, where log tools read it; pretty for a person reading a local run.
+    LOG_FORMAT: z.enum(["json", "pretty"]).default("json"),
     DATABASE_URL: databaseUrl,
     // Signs session cookies. Generate one with `openssl rand -base64 32`.
     BETTER_AUTH_SECRET: z.string().min(32),
@@ -67,6 +69,7 @@ const configSchema = z
     port: env.PORT,
     host: env.HOST,
     logLevel: env.LOG_LEVEL,
+    logFormat: env.LOG_FORMAT,
     databaseUrl: env.DATABASE_URL,
     auth: {
       secret: env.BETTER_AUTH_SECRET,

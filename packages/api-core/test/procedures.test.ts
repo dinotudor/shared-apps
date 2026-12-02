@@ -8,6 +8,7 @@ import {
   memberProcedure,
   protectedProcedure,
   router,
+  silentCallLogger,
 } from "../src/index.ts";
 
 const MEMBER: Viewer = { id: "user-1", name: "Ana Teste", role: "member" };
@@ -24,6 +25,7 @@ const callerFor = (viewer: Viewer | null, members: readonly string[] = []) =>
   createCallerFactory(testRouter)({
     viewer,
     isMemberOf: () => Promise.resolve(viewer !== null && members.includes(viewer.id)),
+    log: silentCallLogger,
   });
 
 const codeOf = async (call: Promise<unknown>) => {

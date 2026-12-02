@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createCallerFactory, router } from "@shared-apps/api-core";
+import { createCallerFactory, router, silentCallLogger } from "@shared-apps/api-core";
 import type { Viewer } from "@shared-apps/auth";
 import { createTestUser } from "@shared-apps/auth/testing";
 import { startTestDatabase } from "@shared-apps/db/testing";
@@ -19,6 +19,7 @@ const callerFor = (viewer: Viewer | null, { member = true } = {}) =>
   createCallerFactory(router({ dishes: dishesRouter(dishes) }))({
     viewer,
     isMemberOf: () => Promise.resolve(viewer !== null && member),
+    log: silentCallLogger,
   });
 
 const errorOf = async (call: Promise<unknown>) => {

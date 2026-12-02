@@ -11,6 +11,7 @@ import {
   protectedProcedure,
   publicProcedure,
   router,
+  silentCallLogger,
 } from "../src/index.ts";
 
 // Errors a module could declare, with codes api-core has never heard of.
@@ -65,7 +66,11 @@ const call = async (path: string) => {
     endpoint: "/trpc",
     req: new Request(`http://localhost/trpc/${path}`),
     router: testRouter,
-    createContext: () => ({ viewer: VIEWER, isMemberOf: () => Promise.resolve(false) }),
+    createContext: () => ({
+      viewer: VIEWER,
+      isMemberOf: () => Promise.resolve(false),
+      log: silentCallLogger,
+    }),
   });
   return { status: response.status, body: (await response.json()) as unknown };
 };
