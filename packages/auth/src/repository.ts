@@ -1,4 +1,4 @@
-import { eq, lt } from "drizzle-orm";
+import { eq, inArray, lt } from "drizzle-orm";
 import type { Database } from "@shared-apps/db";
 import { normalizeEmail } from "./allowlist.ts";
 import { session, user, verification } from "./schema.ts";
@@ -32,6 +32,18 @@ export const findUserIdByEmail = async (db: Database, email: string): Promise<st
     .where(eq(user.email, normalizeEmail(email)))
     .limit(1);
   return rows[0]?.id ?? null;
+};
+
+/** The names of the accounts with these ids. An id with no account is left out. */
+export const findUserNames = async (
+  db: Database,
+  ids: readonly string[],
+): Promise<{ id: string; name: string }[]> => {
+  if (ids.length === 0) return [];
+  return db
+    .select({ id: user.id, name: user.name })
+    .from(user)
+    .where(inArray(user.id, [...ids]));
 };
 
 // Only for @shared-apps/auth/testing: in the app, Better Auth creates accounts.

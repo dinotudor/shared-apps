@@ -1,6 +1,6 @@
 # 0006. Per-app membership lives in modules/membership and reaches tRPC through the context
 
-- Status: accepted. Decision 5 amended by ADR 0010: domain errors map to tRPC codes by kind, not by code.
+- Status: accepted. Decision 5 amended by ADR 0010: domain errors map to tRPC codes by kind, not by code. Decisions 1 and 3 extended by #25 (see Amendments).
 - Date: 2026-11-19
 - Issue: #16
 
@@ -28,3 +28,13 @@ Every app in `shared-apps` shares one sign-in (ADR 0005), so signing in can't de
 - Every What's for dinner procedure uses `memberProcedure(App.WhatsForDinner)`. `viewer.me` stays `protectedProcedure`, so a signed-in non-member still learns who they are.
 - Being added is a manual step for now. A "request access" flow (pending requests an admin approves in the app) would be a feature of its own.
 - A new app adds a value to `App` and its own members. No schema change is needed.
+
+## Amendments
+
+**#25: listing an app's members.** The Dish screen shows members' names next to their scores. So:
+
+- The membership interface gains `listIds(app)`, the user ids of the app's members (decision 1).
+- `packages/auth` exposes `findUserNames(db, ids)`, for the same reason it exposes `findUserIdByEmail`: membership never queries `auth.user`.
+- `apps/api` joins the two in `createMembers` and serves them as `members.list({ app })`.
+
+The app comes from the input, so this procedure can't use `memberProcedure(app)`. It checks `ctx.isMemberOf(input.app)` itself and throws `NotAMemberError`, which gives the same FORBIDDEN and `not_a_member` as decision 5. Only an app's members may list its members.

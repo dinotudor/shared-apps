@@ -1,8 +1,33 @@
 import { z } from "zod";
 import { App } from "@shared-apps/api-core";
-import { findUserIdByEmail } from "@shared-apps/auth";
+import { findUserIdByEmail, findUserNames } from "@shared-apps/auth";
 import type { Database } from "@shared-apps/db";
 import type { AddResult, Membership } from "@shared-apps/membership";
+
+/** A member of an app, by name. GLOSSARY: Member. */
+export type Member = { id: string; name: string };
+
+export type Members = {
+  /** The app's members with their names, by name. */
+  list: (app: App) => Promise<Member[]>;
+};
+
+/**
+ * Wiring across two packages, as for addMembers: who is a member belongs to the
+ * membership module, and their names to auth.
+ */
+export const createMembers = ({
+  db,
+  membership,
+}: {
+  db: Database;
+  membership: Pick<Membership, "listIds">;
+}): Members => ({
+  list: async (app) => {
+    const members = await findUserNames(db, await membership.listIds(app));
+    return members.toSorted((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  },
+});
 
 export type AddMemberResult = {
   email: string;

@@ -11,6 +11,7 @@ export type {
   FedUp,
   Ingredient,
   IngredientChange,
+  MemberScore,
   NewDish,
   NewIngredient,
 } from "./model.ts";

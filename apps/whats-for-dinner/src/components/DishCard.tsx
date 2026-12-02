@@ -3,7 +3,7 @@ import { _ } from "compiled-i18n";
 import { Icon } from "@shared-apps/design-system";
 import type { DishListItem, DishRatings } from "../dishes/model.ts";
 import { dishPath } from "../dishes/paths.ts";
-import { scoreEmoji } from "../dishes/score.ts";
+import { formatAverage, scoreEmoji } from "../dishes/score.ts";
 import { SOURCE_LOCALE } from "../i18n/locale.ts";
 import { AnyLink } from "./AnyLink.tsx";
 import type { LinkComponent } from "./AnyLink.tsx";
@@ -13,12 +13,6 @@ export type DishCardProps = {
   dish: DishListItem;
   link?: LinkComponent;
 };
-
-/** "8.9" in English, "8,9" in Portuguese. */
-const formatAverage = (value: number, locale: string): string =>
-  new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
-    value,
-  );
 
 /**
  * The line under the name, such as "Cooked 11× · everyone 8.9 · you 9". The separator is

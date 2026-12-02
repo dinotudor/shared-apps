@@ -1,0 +1,224 @@
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* An icon-only link still gets a 44 px target (brief 10). */
+.iconLink {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--wfd-radius-xl);
+  background: var(--wfd-sunken);
+  color: var(--wfd-text-muted);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: var(--sl-space-1) 0 0;
+  color: var(--wfd-text-muted);
+  font-size: var(--sl-text-sm);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-4);
+  border: 1px solid var(--wfd-border);
+  border-radius: var(--wfd-radius-xl);
+  background: var(--wfd-surface);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--sl-text-md);
+}
+
+.scale {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 3px;
+}
+
+/* Eleven across a phone leaves each about 28 px wide; the height keeps them 44 px tall. */
+.scoreButton {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--wfd-border);
+  border-radius: var(--wfd-radius-sm);
+  background: var(--wfd-surface);
+  color: var(--wfd-text-muted);
+  font: 500 var(--sl-text-xs) / 1 var(--wfd-font-mono);
+  cursor: pointer;
+}
+
+.scoreButton[aria-pressed="true"] {
+  border-color: var(--wfd-action);
+  background: var(--wfd-action);
+  color: var(--wfd-on-action);
+  font-weight: 700;
+}
+
+.bands {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band {
+  padding: var(--sl-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--wfd-radius-md);
+  color: var(--wfd-text-muted);
+  font-size: var(--sl-text-xs);
+  text-align: center;
+}
+
+/* Bold text and a border, not colour alone (brief 10). */
+.band[aria-current="true"] {
+  border-color: var(--wfd-border-strong);
+  color: var(--wfd-text);
+  font-weight: 700;
+}
+
+.fedUp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-space-1);
+}
+
+.fedUpButton {
+  width: 100%;
+}
+
+.fedUpButton[aria-pressed="true"] {
+  border-color: var(--wfd-warning-border);
+  background: var(--wfd-warning-bg);
+  color: var(--wfd-warning);
+}
+
+.hint {
+  margin: 0;
+  color: var(--wfd-text-muted);
+  font-size: var(--sl-text-xs);
+}
+
+.label {
+  margin: 0 0 var(--sl-space-2);
+  color: var(--wfd-text-muted);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.members {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-3);
+  min-height: 48px;
+  padding: var(--sl-space-2) var(--sl-space-3);
+  border: 1px solid var(--wfd-border);
+  border-radius: var(--wfd-radius-lg);
+  background: var(--wfd-surface);
+}
+
+.memberName {
+  flex: 1;
+  font-weight: 700;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-1);
+}
+
+.tag {
+  padding: 2px var(--sl-space-2);
+  border: 1px solid var(--wfd-border);
+  border-radius: var(--wfd-radius-full);
+  background: var(--wfd-sunken);
+  color: var(--wfd-text-muted);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+}
+
+.scoreTag {
+  border-color: var(--wfd-success-border);
+  background: var(--wfd-success-bg);
+  color: var(--wfd-success);
+}
+
+.fedUpTag {
+  border-color: var(--wfd-warning-border);
+  background: var(--wfd-warning-bg);
+  color: var(--wfd-warning);
+}
+
+.ingredients {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--sl-space-2) var(--sl-space-4);
+  border: 1px solid var(--wfd-border);
+  border-radius: var(--wfd-radius-xl);
+  background: var(--wfd-surface);
+  list-style: none;
+}
+
+.ingredients li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-2) 0;
+}
+
+.ingredients li + li {
+  border-top: 1px solid var(--wfd-border);
+}
+
+.quantity {
+  color: var(--wfd-text-muted);
+}
+
+/* Keeps the line breaks the instructions were written with. */
+.instructions {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.empty {
+  margin: 0;
+  color: var(--wfd-text-muted);
+}
