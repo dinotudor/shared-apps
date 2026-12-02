@@ -16,6 +16,9 @@ export type IngredientRow = { key: string; id: string | null; name: string; quan
 /** What the form shows, as typed. */
 export type DishFormValues = { name: string; instructions: string; ingredients: IngredientRow[] };
 
+/** A new dish's form, before anything is typed. */
+export const EMPTY_DISH_FORM: DishFormValues = { name: "", instructions: "", ingredients: [] };
+
 export const FieldError = { Required: "required", TooLong: "tooLong" } as const;
 export type FieldError = (typeof FieldError)[keyof typeof FieldError];
 
@@ -56,7 +59,7 @@ const rowsFrom = (value: unknown): IngredientRow[] =>
     ];
   });
 
-const check = (value: string, max: number, required: boolean): FieldError | undefined => {
+const fieldError = (value: string, max: number, required: boolean): FieldError | undefined => {
   if (required && !value) return FieldError.Required;
   if (value.length > max) return FieldError.TooLong;
   return undefined;
@@ -79,9 +82,9 @@ export const readDishForm = (posted: unknown): DishFormResult => {
   const name = values.name.trim();
   const instructions = values.instructions.trim();
   const errors: DishFormErrors = { ingredients: {} };
-  const nameError = check(name, NAME_MAX, true);
+  const nameError = fieldError(name, NAME_MAX, true);
   if (nameError) errors.name = nameError;
-  const instructionsError = check(instructions, INSTRUCTIONS_MAX, false);
+  const instructionsError = fieldError(instructions, INSTRUCTIONS_MAX, false);
   if (instructionsError) errors.instructions = instructionsError;
 
   const ingredients: DishInput["ingredients"] = [];
@@ -89,12 +92,12 @@ export const readDishForm = (posted: unknown): DishFormResult => {
     const rowName = row.name.trim();
     const quantity = row.quantity.trim();
     if (!rowName && !quantity) continue;
-    const nameProblem = check(rowName, NAME_MAX, true);
-    const quantityProblem = check(quantity, QUANTITY_MAX, false);
-    if (nameProblem || quantityProblem) {
+    const rowNameError = fieldError(rowName, NAME_MAX, true);
+    const quantityError = fieldError(quantity, QUANTITY_MAX, false);
+    if (rowNameError || quantityError) {
       errors.ingredients[row.key] = {
-        ...(nameProblem ? { name: nameProblem } : {}),
-        ...(quantityProblem ? { quantity: quantityProblem } : {}),
+        ...(rowNameError ? { name: rowNameError } : {}),
+        ...(quantityError ? { quantity: quantityError } : {}),
       };
     }
     ingredients.push({

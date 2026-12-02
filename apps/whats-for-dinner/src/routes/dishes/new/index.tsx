@@ -3,11 +3,9 @@ import { Link, routeAction$ } from "@qwik.dev/router";
 import type { DocumentHead } from "@qwik.dev/router";
 import { _ } from "compiled-i18n";
 import { DishForm } from "../../../components/DishForm.tsx";
-import type { DishFormValues } from "../../../dishes/dishForm.ts";
+import { EMPTY_DISH_FORM } from "../../../dishes/dishForm.ts";
 import { apiFor } from "../../../server/api.ts";
 import { saveDish } from "../../../server/dishForm.ts";
-
-const EMPTY: DishFormValues = { name: "", instructions: "", ingredients: [] };
 
 // Runs on the server only: the browser never calls the API (playbook ADR 0006).
 export const useSaveDish = routeAction$(async (data, event) => {
@@ -27,7 +25,7 @@ export default component$(() => {
   const failed = save.value ?? null;
   return (
     <DishForm
-      values={failed?.values ?? EMPTY}
+      values={failed?.values ?? EMPTY_DISH_FORM}
       errors={failed?.errors}
       failure={failed?.failure}
       save={{

@@ -1,9 +1,10 @@
 import { $, component$ } from "@qwik.dev/core";
-import { Link, routeAction$, routeLoader$ } from "@qwik.dev/router";
+import { Link, routeAction$, routeLoader$, useLocation } from "@qwik.dev/router";
 import type { DocumentHead } from "@qwik.dev/router";
 import { _ } from "compiled-i18n";
 import { Alert, buttonClass, StatusMessage } from "@shared-apps/design-system";
 import { DishForm } from "../../../../components/DishForm.tsx";
+import { EMPTY_DISH_FORM } from "../../../../dishes/dishForm.ts";
 import { DISHES_PATH } from "../../../../dishes/paths.ts";
 import { apiFor } from "../../../../server/api.ts";
 import { deleteDish, loadDishForm, saveDish } from "../../../../server/dishForm.ts";
@@ -40,6 +41,7 @@ export default component$(() => {
   const page = useDishForm();
   const save = useSaveDish();
   const remove = useDeleteDish();
+  const { params } = useLocation();
   // A successful save redirects, so a value here is always a failed save.
   const failed = save.value ?? null;
 
@@ -59,12 +61,13 @@ export default component$(() => {
     );
   }
 
-  // A save that failed because the dish was deleted meanwhile still shows what was typed.
+  // A save that failed because the dish was deleted meanwhile still shows what was typed,
+  // on the same Edit dish screen, named as last typed.
   const dish = page.value.ok ? page.value.dish : null;
   return (
     <DishForm
-      dish={dish ? { id: dish.id, name: dish.name } : undefined}
-      values={failed?.values ?? dish?.values ?? { name: "", instructions: "", ingredients: [] }}
+      dish={{ id: params.id, name: dish?.name ?? failed?.values.name ?? "" }}
+      values={failed?.values ?? dish?.values ?? EMPTY_DISH_FORM}
       errors={failed?.errors}
       failure={failed?.failure}
       deleteFailed={remove.value?.ok === false}
