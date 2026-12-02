@@ -19,6 +19,7 @@ const config: Config = {
   port: 0,
   host: "127.0.0.1",
   logLevel: "silent",
+  logFormat: "json",
   databaseUrl: "postgres://unused/unused",
   auth: {
     secret: "test-secret-that-is-at-least-32-characters-long",

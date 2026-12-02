@@ -27,6 +27,7 @@ describe("parseConfig", () => {
       port: 3000,
       host: "127.0.0.1",
       logLevel: "info",
+      logFormat: "json",
       databaseUrl: DATABASE_URL,
       auth,
       whatsForDinner: { timeZone: "America/Sao_Paulo" },
@@ -45,11 +46,16 @@ describe("parseConfig", () => {
         port: 8080,
         host: "0.0.0.0",
         logLevel: "debug",
+        logFormat: "json",
         databaseUrl: DATABASE_URL,
         auth,
         whatsForDinner: { timeZone: "America/Sao_Paulo" },
       },
     );
+  });
+
+  it("reads LOG_FORMAT, for readable logs in a local run", () => {
+    expect(parseConfig({ ...required, LOG_FORMAT: "pretty" }).logFormat).toBe("pretty");
   });
 
   it("accepts the postgresql:// scheme too", () => {
@@ -69,6 +75,7 @@ describe("parseConfig", () => {
     ["PORT", "abc"],
     ["PORT", "70000"],
     ["LOG_LEVEL", "loud"],
+    ["LOG_FORMAT", "fancy"],
     ["WFD_TIME_ZONE", "America/Nowhere"],
     // A URL can carry a password, so this one matters most.
     ["DATABASE_URL", "mysql://app:secret@localhost/app"],
