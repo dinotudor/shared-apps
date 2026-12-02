@@ -15,3 +15,9 @@ export const formatAverage = (value: number, locale: string): string =>
     value,
   );
 
+/** The three bands of brief 3.2, lowest first, for the legend under the score buttons. */
+export const SCORE_BANDS = [
+  { emoji: "🤢", from: 0, to: 4 },
+  { emoji: "😐", from: 5, to: 7 },
+  { emoji: "😍", from: 8, to: 10 },
+] as const;

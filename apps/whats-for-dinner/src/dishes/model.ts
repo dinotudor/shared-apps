@@ -78,3 +78,6 @@ export type DishDetail = {
 
 /** What the Dish page loader returns. */
 export type DishPage = { ok: true; dish: DishDetail } | { ok: false; reason: "notFound" | "error" };
+
+/** What saving a Fed up mark returns: its last day (YYYY-MM-DD), or null once undone. */
+export type FedUpResult = { ok: true; until: string | null } | { ok: false };
