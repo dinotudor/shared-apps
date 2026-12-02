@@ -1,0 +1,123 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--wfd-action);
+  font: 600 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-ui);
+  text-decoration: none;
+}
+
+.ingredients {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sl-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font: 600 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-ui);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+
+/*
+ * Wireframe 6 shows name, quantity and remove on one line. Moving up and down adds two
+ * 44 px buttons, so a phone puts the buttons on a second line under the fields.
+ */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 6.5rem;
+  grid-template-areas:
+    "name quantity"
+    "actions actions";
+  gap: var(--sl-space-2);
+  align-items: start;
+}
+
+@container (min-width: 32rem) {
+  .row {
+    grid-template-columns: 1fr 6.5rem auto;
+    grid-template-areas: "name quantity actions";
+  }
+}
+
+.name {
+  grid-area: name;
+}
+
+.quantity {
+  grid-area: quantity;
+}
+
+/* The fieldset's legend names the group; each field's label is for screen readers. */
+.name > label,
+.quantity > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rowActions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--wfd-radius-md);
+  background: transparent;
+  color: var(--wfd-text-muted);
+  cursor: pointer;
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--wfd-sunken);
+  color: var(--wfd-text);
+}
+
+.iconButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The back and forward arrows, turned to point up and down. */
+.up svg {
+  transform: rotate(90deg);
+}
+
+.down svg {
+  transform: rotate(90deg);
+}
+
+.dialogActions {
+  display: flex;
+  gap: var(--sl-space-2);
+}
+
+.dialogActions > * {
+  flex: 1;
+}
