@@ -48,7 +48,7 @@ export default component$(() => {
   if (!page.value.ok && !failed) {
     // No humour in errors (brief 10).
     return page.value.reason === "notFound" ? (
-      <StatusMessage icon="dishes" title={_`This dish doesn't exist`} level={1}>
+      <StatusMessage icon="dishes" title={_`Dish not found`} level={1}>
         {_`It may have been deleted.`}
         <Link q:slot="action" class={buttonClass("secondary")} href={DISHES_PATH}>
           {_`Back to dishes`}
