@@ -22,6 +22,9 @@ const LEVELS: Record<number, string> = {
 // Shown in their own place on the line, or not at all (pid and hostname say nothing locally).
 const HIDDEN = new Set(["level", "time", "pid", "hostname", "msg", "reqId", "err"]);
 
+// The two messages api-core's call line uses (packages/api-core/src/trpc.ts).
+const CALL_MESSAGES = new Set(["tRPC call", "tRPC call failed"]);
+
 type Entry = Record<string, unknown> & { level: number; time: number; msg?: string };
 
 const isEntry = (value: unknown): value is Entry =>
@@ -93,7 +96,7 @@ export const formatLogLine = (line: string): string => {
   const entry = parse(line);
   if (!entry) return line;
   const parts =
-    entry.msg?.startsWith("tRPC call") === true
+    entry.msg !== undefined && CALL_MESSAGES.has(entry.msg)
       ? callLine(entry)
       : entry.msg === "request"
         ? requestLine(entry)

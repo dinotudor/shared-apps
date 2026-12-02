@@ -89,6 +89,12 @@ describe("formatLogLine", () => {
     expect(plain(formatted)).toMatch(/^\d\d:\d\d:\d\d INFO heartbeat jobId=3e74101b\n$/);
   });
 
+  it("prints a message that only starts like a call's as an ordinary line", () => {
+    const formatted = formatLogLine(line({ msg: "tRPC call budget exceeded", limit: 5 }));
+
+    expect(plain(formatted)).toMatch(/^\d\d:\d\d:\d\d INFO tRPC call budget exceeded limit=5\n$/);
+  });
+
   it("passes a line that isn't JSON through unchanged", () => {
     expect(formatLogLine("not json\n")).toBe("not json\n");
   });
