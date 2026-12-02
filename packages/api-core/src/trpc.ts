@@ -20,10 +20,14 @@ export type Context = {
   log?: CallLogger;
 };
 
-/** The subset of Pino (Fastify's `request.log`) a call logs through. */
+/**
+ * The subset of Pino (Fastify's `request.log`) a call logs through: its one line here, and
+ * an unexpected error in full from apps/api's onError.
+ */
 export type CallLogger = {
   info: (fields: Record<string, unknown>, message: string) => void;
   warn: (fields: Record<string, unknown>, message: string) => void;
+  error: (fields: Record<string, unknown>, message: string) => void;
 };
 
 const t = initTRPC.context<Context>().create({
@@ -51,9 +55,6 @@ const STATUS_BY_KIND: Record<DomainErrorKind, TRPCError["code"]> = {
   [DomainErrorKind.Forbidden]: "FORBIDDEN",
 };
 
-// Every procedure starts here. tRPC wraps anything a procedure or a later middleware throws
-// as INTERNAL_SERVER_ERROR, with the original as `cause`: a domain error gets its own
-// status instead, so it is neither a 500 for the client nor logged as unexpected.
 // One line per call, from the outermost middleware so it sees the code a domain error maps
 // to. Never the input or output: they can hold names, emails or tokens (#65). Unexpected
 // errors are logged in full by apps/api's onError, so this line only names their code.
@@ -72,6 +73,9 @@ const logCall = t.middleware(async ({ ctx, path, type, next }) => {
   return result;
 });
 
+// Every procedure starts here. tRPC wraps anything a procedure or a later middleware throws
+// as INTERNAL_SERVER_ERROR, with the original as `cause`: a domain error gets its own
+// status instead, so it is neither a 500 for the client nor logged as unexpected.
 const baseProcedure = t.procedure.use(logCall).use(async ({ next }) => {
   const result = await next();
   if (!result.ok && result.error.cause instanceof DomainError) {

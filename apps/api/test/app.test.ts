@@ -173,10 +173,13 @@ describe("request logs", () => {
 
     await api.inject({ method: "GET", url: "/trpc/broken" });
 
-    expect(parse(lines).filter((line) => line.level >= 50)).toHaveLength(1);
-    expect(callLinesIn(lines)).toMatchObject([
-      { level: 40, path: "broken", outcome: "INTERNAL_SERVER_ERROR" },
-    ]);
+    const errors = parse(lines).filter((line) => line.level >= 50);
+    const calls = callLinesIn(lines);
+    expect(errors).toMatchObject([{ path: "broken" }]);
+    expect(JSON.stringify(errors[0]?.err)).toContain("database unreachable");
+    expect(calls).toMatchObject([{ level: 40, path: "broken", outcome: "INTERNAL_SERVER_ERROR" }]);
+    expect(errors[0]?.reqId).toBeDefined();
+    expect(errors[0]?.reqId).toBe(calls[0]?.reqId);
   });
 
   it("does not log health checks, which the host sends every few seconds", async () => {

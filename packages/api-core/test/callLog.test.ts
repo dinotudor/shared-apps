@@ -28,15 +28,14 @@ const testRouter = router({
   }),
 });
 
-type Line = { level: "info" | "warn"; fields: Record<string, unknown>; message: string };
+type Line = { level: "info" | "warn" | "error"; fields: Record<string, unknown>; message: string };
 
 /** A caller whose call logs land in the returned array. */
 const recordingCaller = (viewer: Viewer | null) => {
   const lines: Line[] = [];
-  const log: CallLogger = {
-    info: (fields, message) => void lines.push({ level: "info", fields, message }),
-    warn: (fields, message) => void lines.push({ level: "warn", fields, message }),
-  };
+  const record = (level: Line["level"]) => (fields: Record<string, unknown>, message: string) =>
+    void lines.push({ level, fields, message });
+  const log: CallLogger = { info: record("info"), warn: record("warn"), error: record("error") };
   const caller = createCallerFactory(testRouter)({
     viewer,
     isMemberOf: () => Promise.resolve(false),

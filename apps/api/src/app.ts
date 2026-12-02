@@ -84,10 +84,14 @@ export const buildApp = (
         log: req.log,
       };
     },
-    onError: ({ error, path }) => {
+    onError: ({ error, path, ctx }) => {
       // Only unexpected failures: client errors (bad input, unknown path) are not ours.
+      // Through the request's logger when there is a context, so the line carries the same
+      // request id as the call's own line. There is none when createContext itself failed.
       if (error.code === "INTERNAL_SERVER_ERROR") {
-        app.log.error({ err: error, path }, "tRPC procedure failed");
+        // The options are typed for any router, so tRPC types ctx as any: it is ours, above.
+        const context = ctx as Context | undefined;
+        (context?.log ?? app.log).error({ err: error, path }, "tRPC procedure failed");
       }
     },
   };
