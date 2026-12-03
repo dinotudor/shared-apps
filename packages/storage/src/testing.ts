@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { GenericContainer, Wait } from "testcontainers";
 import type { StartedTestContainer } from "testcontainers";
-import type { StorageConfig } from "./storage.ts";
+import type { ObjectStorage, StorageConfig } from "./storage.ts";
 
 // Keep in step with compose.yaml, so tests run on the version used locally.
 const SEAWEEDFS_IMAGE = "chrislusf/seaweedfs:4.54";
@@ -48,4 +48,14 @@ export const startTestStorage = async (): Promise<StorageConfig> => {
     client.destroy();
   }
   return config;
+};
+
+const unexpected = () =>
+  Promise.reject(new Error("this test's storage is not for use: start one with startTestStorage"));
+
+/** Storage for tests that never store an object: any call fails the test. */
+export const unusedStorage: ObjectStorage = {
+  put: unexpected,
+  delete: unexpected,
+  signedUrl: unexpected,
 };

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { noPhotos } from "./noPhotos.ts";
 import { createTestUser, deleteTestUser } from "@shared-apps/auth/testing";
 import { startTestDatabase } from "@shared-apps/db/testing";
 import type { TestDatabase } from "@shared-apps/db/testing";
@@ -11,7 +12,7 @@ let ana: string;
 
 beforeAll(async () => {
   database = await startTestDatabase();
-  dishes = createDishes(database.db, { timeZone: "America/Sao_Paulo" });
+  dishes = createDishes(database.db, { timeZone: "America/Sao_Paulo", ...noPhotos });
   ana = await createTestUser(database.db, {
     id: "ana",
     name: "Ana Teste",
@@ -132,7 +133,7 @@ describe("listing dishes", () => {
 
   beforeAll(async () => {
     listDatabase = await startTestDatabase();
-    list = createDishes(listDatabase.db, { timeZone: "America/Sao_Paulo" });
+    list = createDishes(listDatabase.db, { timeZone: "America/Sao_Paulo", ...noPhotos });
     const carla = await createTestUser(listDatabase.db, {
       id: "carla",
       name: "Carla Teste",
@@ -214,6 +215,7 @@ describe("listing dishes", () => {
       viewerScore: null,
       averageScore: null,
       fedUp: [],
+      thumbnailUrl: null,
     });
   });
 });

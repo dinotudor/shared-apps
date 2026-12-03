@@ -50,6 +50,14 @@ const listInput = z
   // No input at all lists every dish, newest first.
   .prefault({});
 
+// A form, as the Edit screen sends it (multipart, so the file isn't base64 in JSON). The
+// size and type are checked by the service, on the bytes; the API's body limit caps what
+// is read at all (apps/api).
+const photoInput = z
+  .instanceof(FormData)
+  .transform((form) => ({ dishId: form.get("dishId"), photo: form.get("photo") }))
+  .pipe(z.object({ dishId: id, photo: z.instanceof(File) }));
+
 // Every procedure is for members of What's for dinner (docs/adr/0006).
 const procedure = memberProcedure(App.WhatsForDinner);
 
@@ -75,4 +83,12 @@ export const dishesRouter = (dishes: Dishes) =>
     setFedUp: procedure
       .input(z.object({ dishId: id, fedUp: z.boolean() }))
       .mutation(({ ctx, input }) => dishes.setFedUp(ctx.viewer.id, input.dishId, input.fedUp)),
+    setPhoto: procedure
+      .input(photoInput)
+      .mutation(async ({ input }) =>
+        dishes.setPhoto(input.dishId, new Uint8Array(await input.photo.arrayBuffer())),
+      ),
+    removePhoto: procedure
+      .input(z.object({ dishId: id }))
+      .mutation(({ input }) => dishes.removePhoto(input.dishId)),
   });
