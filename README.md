@@ -69,7 +69,7 @@ pnpm typecheck && pnpm lint && pnpm test
 | `pnpm test` | Every test. CI runs this one. | Yes |
 | `pnpm test:unit` | Every test except `*.db.test.ts` | No |
 
-A test file that needs PostgreSQL ends in `.db.test.ts`. These tests start their own disposable PostgreSQL through Testcontainers ([`packages/db/src/testing.ts`](packages/db/src/testing.ts)), so they don't touch the compose database. Repositories and migrations are tested against real PostgreSQL, not mocks (playbook ADR 0013). Use `pnpm test:unit` for a quick run without Docker, and `pnpm test` before opening a PR.
+A test file that needs Docker ends in `.db.test.ts`. These tests start their own disposable PostgreSQL, and SeaweedFS for object storage, through Testcontainers ([`packages/db/src/testing.ts`](packages/db/src/testing.ts), [`packages/storage/src/testing.ts`](packages/storage/src/testing.ts)), so they don't touch the compose services. Repositories and migrations are tested against real PostgreSQL, not mocks (playbook ADR 0013). Use `pnpm test:unit` for a quick run without Docker, and `pnpm test` before opening a PR.
 
 ## Engineering decisions
 
