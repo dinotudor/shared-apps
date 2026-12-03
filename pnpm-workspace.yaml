@@ -48,3 +48,12 @@ catalog:
 # upstream (playbook ADR 0015).
 patchedDependencies:
   compiled-i18n@1.3.0: patches/compiled-i18n@1.3.0.patch
+
+# What dependencies may do beyond installing, reviewed with `pnpm approve`.
+permissions:
+  # Both ship agent skills (SKILL.md files under skills/): third-party instructions for
+  # coding agents. Denied: agents here follow the playbook, not package-supplied skills.
+  "@trpc/client":
+    skills: false
+  "@trpc/server":
+    skills: false
