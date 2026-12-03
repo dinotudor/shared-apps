@@ -30,14 +30,18 @@ const fakeResponse = () => {
   return res;
 };
 
-const handle = async (staticFile: Middleware, router: Middleware) => {
+const handle = async (
+  staticFile: Middleware,
+  router: Middleware,
+  { method = "GET", headers = {} }: { method?: string; headers?: Record<string, string> } = {},
+) => {
   const log = { error: vi.fn() };
   const res = fakeResponse();
-  createRequestListener({ staticFile, router }, log)(
-    // A real request on a socket that never connects: the middlewares here ignore it.
-    new IncomingMessage(new Socket()),
-    res as unknown as ServerResponse,
-  );
+  // A real request on a socket that never connects: the middlewares here ignore it.
+  const req = new IncomingMessage(new Socket());
+  req.method = method;
+  req.headers = headers;
+  createRequestListener({ staticFile, router }, log)(req, res as unknown as ServerResponse);
   await vi.waitFor(() => {
     expect(res.ended).toBe(true);
   });
@@ -84,6 +88,42 @@ describe("createRequestListener", () => {
 
     expect(res.statusCode).toBe(500);
     expect(log.error).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(router).not.toHaveBeenCalled();
+  });
+
+  // Qwik Router reads a posted form whole, into memory, before an action runs.
+  it("refuses a body over 6 MB as 413, before Qwik Router reads it", async () => {
+    const router = vi.fn(passes);
+
+    const { res } = await handle(passes, router, {
+      method: "POST",
+      headers: { "content-length": String(6 * 1024 * 1024 + 1) },
+    });
+
+    expect(res.statusCode).toBe(413);
+    expect(router).not.toHaveBeenCalled();
+  });
+
+  it("passes a body of up to 6 MB on, such as a form with a 5 MB photo", async () => {
+    const router = vi.fn(passes);
+
+    await handle(passes, router, {
+      method: "POST",
+      headers: { "content-length": String(6 * 1024 * 1024) },
+    });
+
+    expect(router).toHaveBeenCalledOnce();
+  });
+
+  it("refuses a body without a length as 411, since its size can't be checked first", async () => {
+    const router = vi.fn(passes);
+
+    const { res } = await handle(passes, router, {
+      method: "POST",
+      headers: { "transfer-encoding": "chunked" },
+    });
+
+    expect(res.statusCode).toBe(411);
     expect(router).not.toHaveBeenCalled();
   });
 });
