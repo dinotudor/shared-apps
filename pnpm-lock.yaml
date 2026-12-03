@@ -272,6 +272,9 @@ importers:
       '@shared-apps/membership':
         specifier: workspace:*
         version: link:../../modules/membership
+      '@shared-apps/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@trpc/server':
         specifier: 'catalog:'
         version: 11.31.3(fastify@5.12.8)(typescript@6.0.3)

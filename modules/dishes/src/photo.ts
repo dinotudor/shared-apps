@@ -1,7 +1,7 @@
-import decodeHeic from "heic-decode";
 import sharp from "sharp";
 import type { Sharp } from "sharp";
 import { PhotoTooLargeError, UnsupportedPhotoError } from "./errors.ts";
+import { decodeHeicImages } from "./heicDecode.ts";
 
 /** A dish photo made ready for the web, in the sizes the screens show. */
 export type PreparedPhoto = {
@@ -45,7 +45,7 @@ const readWithSharp = async (bytes: Uint8Array): Promise<Sharp | null> => {
 /** A HEIC photo (iPhones), or null when the bytes aren't one. */
 const readHeic = async (bytes: Uint8Array): Promise<Sharp | null> => {
   // Not HEIC, or a broken file: heic-decode throws either way.
-  const images = await decodeHeic.all({ buffer: bytes }).catch(() => null);
+  const images = await decodeHeicImages({ buffer: bytes }).catch(() => null);
   if (!images) return null;
   try {
     const first = images.at(0);
