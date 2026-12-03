@@ -4,12 +4,13 @@ import { loadDishes } from "../src/server/dishes.ts";
 
 type ListInput = Parameters<ApiClient["dishes"]["list"]["query"]>[0];
 
-const summary = (id: string, name: string) => ({
+const summary = (id: string, name: string, thumbnailUrl: string | null = null) => ({
   id,
   name,
   createdById: "user-1",
   createdAt: "2026-11-20T18:00:00.000Z",
   updatedAt: "2026-11-20T18:00:00.000Z",
+  thumbnailUrl,
 });
 
 // A mocked tRPC client with only the procedure the loader uses.
@@ -56,9 +57,12 @@ describe("loadDishes (Dishes page loader)", () => {
     expect(query.mock.calls[0]?.[0]?.search).toHaveLength(120);
   });
 
-  it("returns each dish's id and name, with no ratings or photo until #22 and #23", async () => {
+  it("returns each dish's id, name and photo thumbnail, with no ratings until #22", async () => {
+    const thumbnail = "https://storage.example.com/dishes/d1/p/thumbnail.webp?X-Amz-Signature=a";
     const page = await loadDishes(
-      clientWith(() => Promise.resolve([summary("d1", "Moqueca"), summary("d2", "Strogonoff")])),
+      clientWith(() =>
+        Promise.resolve([summary("d1", "Moqueca", thumbnail), summary("d2", "Strogonoff")]),
+      ),
       url(""),
       vi.fn(),
     );
@@ -66,7 +70,7 @@ describe("loadDishes (Dishes page loader)", () => {
     expect(page.result).toEqual({
       ok: true,
       dishes: [
-        { id: "d1", name: "Moqueca", ratings: null, photoUrl: null },
+        { id: "d1", name: "Moqueca", ratings: null, photoUrl: thumbnail },
         { id: "d2", name: "Strogonoff", ratings: null, photoUrl: null },
       ],
     });

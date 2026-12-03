@@ -1,24 +1,41 @@
-import { component$, useSignal } from "@qwik.dev/core";
+import { component$, useId, useSignal } from "@qwik.dev/core";
 import { _ } from "compiled-i18n";
-import { Icon } from "@shared-apps/design-system";
+import { Checkbox, Icon } from "@shared-apps/design-system";
+import { MAX_PHOTO_BYTES, PhotoError } from "../dishes/dishForm.ts";
 import styles from "./PhotoPicker.module.css";
 
 export type PhotoPickerProps = {
-  /** The dish's saved photo; null when it has none (always, until #23). */
+  /** The dish's saved photo; null when it has none. */
   photoUrl: string | null;
+  /** Why the last photo wasn't saved; absent when it was, or none was sent. */
+  error?: PhotoError | undefined;
+};
+
+// A function, not a constant: messages are translated per render (docs/adr/0009).
+export const photoErrorMessage = (error: PhotoError): string => {
+  switch (error) {
+    case PhotoError.TooLarge:
+      return _`This photo is over 5 MB. Choose a smaller one.`;
+    case PhotoError.Unsupported:
+      return _`This file isn't a photo the app can read. Use a JPEG, PNG, WebP or HEIC photo.`;
+    case PhotoError.Failed:
+      return _`Couldn't save the photo. Please try again in a moment.`;
+  }
 };
 
 /**
  * The dish's photo (wireframe 6): a tap target that opens the phone's camera or gallery,
- * and a preview of the picked photo.
- *
- * STUB(#23): nothing is uploaded yet. The input has no `name`, so the photo stays in the
- * browser and the form never sends it. #23 decides how it travels (a `name` and a
- * multipart form, or a direct upload to object storage) and reads the file from here.
+ * and a preview of the picked photo. The file posts with the dish's form as `photo`, and
+ * Remove photo as `removePhoto` (server/dishForm.ts). Both work without JavaScript; with
+ * it, a photo over 5 MB is refused at once, before the upload.
  */
-export const PhotoPicker = component$<PhotoPickerProps>(({ photoUrl }) => {
+export const PhotoPicker = component$<PhotoPickerProps>(({ photoUrl, error }) => {
   const preview = useSignal<string | null>(null);
-  const shown = preview.value ?? photoUrl;
+  const removing = useSignal(false);
+  const tooLarge = useSignal(false);
+  const messageId = useId();
+  const shownError = tooLarge.value ? PhotoError.TooLarge : error;
+  const shown = preview.value ?? (removing.value ? null : photoUrl);
 
   return (
     <div class={styles.picker}>
@@ -32,17 +49,41 @@ export const PhotoPicker = component$<PhotoPickerProps>(({ photoUrl }) => {
         <input
           class="visuallyHidden"
           type="file"
+          name="photo"
+          // Not a list of types: with image/*, iPhones send a JPEG instead of HEIC.
           accept="image/*"
+          aria-describedby={messageId}
+          aria-invalid={shownError ? "true" : undefined}
           onChange$={(_event, input) => {
             const file = input.files?.[0];
-            if (!file) return;
+            tooLarge.value = false;
             // Frees the previous preview's memory; the page keeps only one.
             if (preview.value) URL.revokeObjectURL(preview.value);
+            preview.value = null;
+            if (!file) return;
+            if (file.size > MAX_PHOTO_BYTES) {
+              // Cleared, so the form doesn't upload what the server would refuse.
+              input.value = "";
+              tooLarge.value = true;
+              return;
+            }
             preview.value = URL.createObjectURL(file);
           }}
         />
       </label>
-      <p class={styles.hint}>{_`Photos are saved from a later version.`}</p>
+      <p id={messageId} class={shownError ? styles.error : styles.hint}>
+        {shownError ? photoErrorMessage(shownError) : _`JPEG, PNG, WebP or HEIC, up to 5 MB.`}
+      </p>
+      {photoUrl && (
+        <Checkbox
+          name="removePhoto"
+          label={_`Remove photo`}
+          checked={removing.value}
+          onChange$={(checked) => {
+            removing.value = checked;
+          }}
+        />
+      )}
     </div>
   );
 });

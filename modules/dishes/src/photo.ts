@@ -22,8 +22,8 @@ const MAX_PHOTO_PIXELS = 50_000_000;
 const SHARP_FORMATS = new Set(["jpeg", "png", "webp"]);
 
 const FULL_SIZE = 1600;
-// Several times the list's thumbnail size, for sharp phone screens, and a small part of
-// the full photo's bytes, so a long list doesn't download every full photo.
+// The Dishes list shows it at 56 px: 320 covers that on 3x phone screens with room for a
+// larger slot later (the Day screen), at a small part of the full photo's bytes.
 const THUMBNAIL_SIZE = 320;
 
 const checkPixels = (width: number, height: number) => {

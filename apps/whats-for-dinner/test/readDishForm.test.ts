@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readDishForm } from "../src/dishes/dishForm.ts";
+import { photoErrorFrom, readDishForm } from "../src/dishes/dishForm.ts";
 
 // What Qwik Router makes of the posted form: `ingredients.0.name` becomes an array of objects.
 const posted = (fields: {
@@ -133,5 +133,15 @@ describe("readDishForm", () => {
       values: { name: "", instructions: "", ingredients: [] },
       errors: { name: "required", ingredients: {} },
     });
+  });
+});
+
+describe("photoErrorFrom (the Edit screen's ?photo=)", () => {
+  it.each(["tooLarge", "unsupported", "failed"])("reads %s", (value) => {
+    expect(photoErrorFrom(value)).toBe(value);
+  });
+
+  it.each([null, "", "<script>", "TOOLARGE"])("ignores anything else, such as %j", (value) => {
+    expect(photoErrorFrom(value)).toBeNull();
   });
 });

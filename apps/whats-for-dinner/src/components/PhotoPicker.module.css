@@ -48,3 +48,10 @@
   color: var(--wfd-text-muted);
   font: 400 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-ui);
 }
+
+/* Warning colours with the words, so it isn't colour alone (brief 10). */
+.error {
+  margin: 0;
+  color: var(--wfd-warning);
+  font: 600 var(--sl-text-sm) / var(--sl-leading-sm) var(--wfd-font-ui);
+}

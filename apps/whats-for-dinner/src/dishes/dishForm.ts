@@ -6,6 +6,8 @@
 export const NAME_MAX = 120;
 export const QUANTITY_MAX = 60;
 export const INSTRUCTIONS_MAX = 10_000;
+/** The largest Dish photo, as sent from the phone: 5 MB (modules/dishes photo.ts). */
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 /**
  * One ingredient row as the form shows it. `key` tells rows apart while they are added,
@@ -22,10 +24,26 @@ export const EMPTY_DISH_FORM: DishFormValues = { name: "", instructions: "", ing
 export const FieldError = { Required: "required", TooLong: "tooLong" } as const;
 export type FieldError = (typeof FieldError)[keyof typeof FieldError];
 
+/**
+ * Why a Dish photo wasn't saved: over MAX_PHOTO_BYTES, not a JPEG, PNG, WebP or HEIC
+ * photo the API can read, or the API failed.
+ */
+export const PhotoError = {
+  TooLarge: "tooLarge",
+  Unsupported: "unsupported",
+  Failed: "failed",
+} as const;
+export type PhotoError = (typeof PhotoError)[keyof typeof PhotoError];
+
+/** The PhotoError a URL names (the Edit screen's `?photo=`), or null for anything else. */
+export const photoErrorFrom = (value: string | null): PhotoError | null =>
+  Object.values(PhotoError).find((error) => error === value) ?? null;
+
 /** What is wrong with each field. Ingredient errors are keyed by the row's `key`. */
 export type DishFormErrors = {
   name?: FieldError;
   instructions?: FieldError;
+  photo?: PhotoError;
   ingredients: Record<string, { name?: FieldError; quantity?: FieldError }>;
 };
 
@@ -112,4 +130,27 @@ export const readDishForm = (posted: unknown): DishFormResult => {
   return valid
     ? { ok: true, values, input: { name, instructions, ingredients } }
     : { ok: false, values, errors };
+};
+
+/** What saving does to the dish's photo. */
+export type PhotoChange =
+  | { kind: "keep" }
+  | { kind: "replace"; file: File }
+  | { kind: "remove" }
+  | { kind: "invalid"; error: PhotoError };
+
+/**
+ * Reads the photo input (`photo`) and the Remove photo checkbox (`removePhoto`). A browser
+ * posts an empty file when none was picked, which keeps the photo. A picked photo wins
+ * over Remove photo. Only the size is checked here: the API reads the bytes for the type.
+ */
+export const readPhotoChange = (posted: unknown): PhotoChange => {
+  const raw = isRecord(posted) ? posted : {};
+  const file = raw.photo instanceof File && raw.photo.size > 0 ? raw.photo : null;
+  if (file) {
+    return file.size > MAX_PHOTO_BYTES
+      ? { kind: "invalid", error: PhotoError.TooLarge }
+      : { kind: "replace", file };
+  }
+  return raw.removePhoto === "on" ? { kind: "remove" } : { kind: "keep" };
 };
