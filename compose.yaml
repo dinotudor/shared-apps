@@ -1,4 +1,4 @@
-# Local development only. Production runs its own PostgreSQL (#23, #24).
+# Local development only. Production runs its own PostgreSQL and object storage (#23, #24).
 # A fixed name, so every worktree and checkout uses the same container and data.
 name: shared-apps
 
@@ -23,5 +23,24 @@ services:
       timeout: 5s
       retries: 15
 
+  # S3-compatible object storage for dish photos (#23). Production uses Google Cloud Storage
+  # through its S3 interface; see docs/object-storage.md.
+  seaweedfs:
+    # Same image as the tests (packages/storage/src/testing.ts).
+    image: chrislusf/seaweedfs:4.54
+    # mini runs every SeaweedFS part in one process and creates the bucket at startup.
+    command: ["mini", "-dir=/data", "-bucket=shared-apps-dev"]
+    environment:
+      # Dev-only credentials, matching apps/api/.env.example. Storage listens on this machine only.
+      AWS_ACCESS_KEY_ID: shared-apps-dev
+      AWS_SECRET_ACCESS_KEY: shared-apps-dev-secret
+    ports:
+      # The S3 API. The browser loads photos from here, through signed URLs.
+      - "127.0.0.1:8333:8333"
+    volumes:
+      # The image keeps the filer's metadata in /data too, so one volume keeps everything.
+      - seaweedfs-data:/data
+
 volumes:
   postgres-data:
+  seaweedfs-data:
