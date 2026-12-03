@@ -13,3 +13,17 @@ export class UnknownIngredientError extends DomainError {
   readonly code = "unknown_ingredient";
   readonly kind = DomainErrorKind.RuleViolated;
 }
+
+/** A dish photo over MAX_PHOTO_BYTES, or with more pixels than a phone camera takes. */
+export class PhotoTooLargeError extends DomainError {
+  override name = "PhotoTooLargeError";
+  readonly code = "photo_too_large";
+  readonly kind = DomainErrorKind.RuleViolated;
+}
+
+/** A dish photo that isn't a readable JPEG, PNG, WebP or HEIC image. */
+export class UnsupportedPhotoError extends DomainError {
+  override name = "UnsupportedPhotoError";
+  readonly code = "unsupported_photo";
+  readonly kind = DomainErrorKind.RuleViolated;
+}
