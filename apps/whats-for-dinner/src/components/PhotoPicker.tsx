@@ -41,7 +41,7 @@ export const PhotoPicker = component$<PhotoPickerProps>(({ photoUrl, error }) =>
     <div class={styles.picker}>
       <label class={styles.target}>
         {shown ? (
-          <img class={styles.photo} src={shown} alt="" width={360} height={160} />
+          <img class={styles.photo} src={shown} alt="" width={640} height={480} />
         ) : (
           <Icon name="camera" size={24} />
         )}

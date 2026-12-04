@@ -228,7 +228,7 @@ const Dish = component$<{ dish: DishDetail } & Omit<DishViewProps, "page">>(
         {dish.photoUrl ? (
           <div class={styles.photo}>
             {/* Not lazy: it is the first thing on the screen. */}
-            <img src={dish.photoUrl} alt={dish.name} width={640} height={360} />
+            <img src={dish.photoUrl} alt={dish.name} width={640} height={480} />
           </div>
         ) : (
           // Decorative: says only that there is no photo yet.

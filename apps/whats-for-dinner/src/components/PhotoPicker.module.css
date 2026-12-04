@@ -4,7 +4,8 @@
   gap: 6px;
 }
 
-/* Wireframe 6: a muted box with the camera icon, the whole box the touch target. */
+/* Wireframe 6: a muted box with the camera icon, the whole box the touch target. 4:3, as
+   on the Dish screen, so the preview shows the photo as it will look there. */
 .target {
   position: relative;
   display: flex;
@@ -12,7 +13,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 110px;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 1px solid var(--wfd-border);
   border-radius: var(--wfd-radius-lg);
