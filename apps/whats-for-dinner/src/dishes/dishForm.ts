@@ -10,6 +10,15 @@ export const INSTRUCTIONS_MAX = 10_000;
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 /**
+ * The photo limit as screens show it: "5 MB", in the locale's number format, so the number
+ * stays out of the translated text (playbook i18n). Members read MB, not MiB.
+ */
+export const formatPhotoLimit = (locale: string): string =>
+  new Intl.NumberFormat(locale, { style: "unit", unit: "megabyte" }).format(
+    MAX_PHOTO_BYTES / (1024 * 1024),
+  );
+
+/**
  * One ingredient row as the form shows it. `key` tells rows apart while they are added,
  * removed and moved; `id` is the Ingredient's id when the dish already has it (ADR 0007).
  */

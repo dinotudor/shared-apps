@@ -1,7 +1,8 @@
-import { component$, useId, useSignal } from "@qwik.dev/core";
+import { component$, getLocale, useId, useSignal } from "@qwik.dev/core";
 import { _ } from "compiled-i18n";
 import { Checkbox, Icon } from "@shared-apps/design-system";
-import { MAX_PHOTO_BYTES, PhotoError } from "../dishes/dishForm.ts";
+import { formatPhotoLimit, MAX_PHOTO_BYTES, PhotoError } from "../dishes/dishForm.ts";
+import { SOURCE_LOCALE } from "../i18n/locale.ts";
 import styles from "./PhotoPicker.module.css";
 
 export type PhotoPickerProps = {
@@ -11,11 +12,14 @@ export type PhotoPickerProps = {
   error?: PhotoError | undefined;
 };
 
+/** The photo limit in the locale being rendered. Call it while rendering. */
+const photoLimit = () => formatPhotoLimit(getLocale(SOURCE_LOCALE));
+
 // A function, not a constant: messages are translated per render (docs/adr/0009).
 export const photoErrorMessage = (error: PhotoError): string => {
   switch (error) {
     case PhotoError.TooLarge:
-      return _`This photo is over 5 MB. Choose a smaller one.`;
+      return _`This photo is over ${photoLimit()}. Choose a smaller one.`;
     case PhotoError.Unsupported:
       return _`This file isn't a photo the app can read. Use a JPEG, PNG, WebP or HEIC photo.`;
     case PhotoError.Failed:
@@ -72,7 +76,9 @@ export const PhotoPicker = component$<PhotoPickerProps>(({ photoUrl, error }) =>
         />
       </label>
       <p id={messageId} class={shownError ? styles.error : styles.hint}>
-        {shownError ? photoErrorMessage(shownError) : _`JPEG, PNG, WebP or HEIC, up to 5 MB.`}
+        {shownError
+          ? photoErrorMessage(shownError)
+          : _`JPEG, PNG, WebP or HEIC, up to ${photoLimit()}.`}
       </p>
       {photoUrl && (
         <Checkbox

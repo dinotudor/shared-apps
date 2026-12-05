@@ -160,10 +160,10 @@
     "Change photo": "Trocar foto",
     "Add photo": "Adicionar foto",
     "The dish was saved, but not its photo": "O prato foi salvo, mas a foto não",
-    "This photo is over 5 MB. Choose a smaller one.": "Esta foto tem mais de 5 MB. Escolha uma menor.",
+    "This photo is over $1. Choose a smaller one.": "Esta foto tem mais de $1. Escolha uma menor.",
     "This file isn't a photo the app can read. Use a JPEG, PNG, WebP or HEIC photo.": "Este arquivo não é uma foto que o app consegue ler. Use uma foto JPEG, PNG, WebP ou HEIC.",
     "Couldn't save the photo. Please try again in a moment.": "Não deu para salvar a foto. Tente de novo daqui a pouco.",
-    "JPEG, PNG, WebP or HEIC, up to 5 MB.": "JPEG, PNG, WebP ou HEIC, até 5 MB.",
+    "JPEG, PNG, WebP or HEIC, up to $1.": "JPEG, PNG, WebP ou HEIC, até $1.",
     "Remove photo": "Remover foto"
   }
 }
