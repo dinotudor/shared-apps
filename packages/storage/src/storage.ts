@@ -10,8 +10,8 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /** Where objects are kept: any S3-compatible service. */
 export type StorageConfig = {
-  /** The service's URL. Unset for AWS S3 itself. */
-  endpoint?: string;
+  /** The service's URL, such as https://storage.googleapis.com. */
+  endpoint: string;
   region: string;
   bucket: string;
   accessKeyId: string;
@@ -48,12 +48,10 @@ export type StorageOptions = {
   now?: () => Date;
 };
 
-export const createObjectStorage = (
-  config: StorageConfig,
-  { now = () => new Date() }: StorageOptions = {},
-): ObjectStorage => {
-  const client = new S3Client({
-    ...(config.endpoint ? { endpoint: config.endpoint } : {}),
+/** An S3 client for the service in `config`. Also used by the test helper (testing.ts). */
+export const createS3Client = (config: StorageConfig): S3Client =>
+  new S3Client({
+    endpoint: config.endpoint,
     region: config.region,
     forcePathStyle: config.forcePathStyle,
     credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
@@ -62,18 +60,24 @@ export const createObjectStorage = (
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
   });
-  const Bucket = config.bucket;
+
+export const createObjectStorage = (
+  config: StorageConfig,
+  { now = () => new Date() }: StorageOptions = {},
+): ObjectStorage => {
+  const client = createS3Client(config);
+  const bucket = config.bucket;
 
   return {
     put: async (key, body, contentType) => {
       await client.send(
-        new PutObjectCommand({ Bucket, Key: key, Body: body, ContentType: contentType }),
+        new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }),
       );
     },
     // One object per call: Google Cloud Storage's S3 interface has no DeleteObjects.
     delete: async (key) => {
       try {
-        await client.send(new DeleteObjectCommand({ Bucket, Key: key }));
+        await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
       } catch (error) {
         // S3 answers 204 for a key with no object, but Google Cloud Storage answers 404.
         // Either way the object is gone, which is all a caller wants.
@@ -81,7 +85,7 @@ export const createObjectStorage = (
       }
     },
     signedUrl: (key) =>
-      getSignedUrl(client, new GetObjectCommand({ Bucket, Key: key }), {
+      getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), {
         signingDate: windowStart(now()),
         expiresIn: URL_LIFETIME_SECONDS,
       }),

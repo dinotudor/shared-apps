@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
+import { CreateBucketCommand } from "@aws-sdk/client-s3";
 import { GenericContainer, Wait } from "testcontainers";
 import type { StartedTestContainer } from "testcontainers";
+import { createS3Client } from "./storage.ts";
 import type { ObjectStorage, StorageConfig } from "./storage.ts";
 
 // Keep in step with compose.yaml, so tests run on the version used locally.
@@ -36,12 +37,7 @@ export const startTestStorage = async (): Promise<StorageConfig> => {
     secretAccessKey: SECRET_ACCESS_KEY,
     forcePathStyle: true,
   };
-  const client = new S3Client({
-    endpoint: config.endpoint,
-    region: config.region,
-    forcePathStyle: true,
-    credentials: { accessKeyId: ACCESS_KEY_ID, secretAccessKey: SECRET_ACCESS_KEY },
-  });
+  const client = createS3Client(config);
   try {
     await client.send(new CreateBucketCommand({ Bucket: config.bucket }));
   } finally {
