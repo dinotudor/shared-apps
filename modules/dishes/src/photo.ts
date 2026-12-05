@@ -22,8 +22,8 @@ const MAX_PHOTO_PIXELS = 50_000_000;
 const SHARP_FORMATS = new Set(["jpeg", "png", "webp"]);
 
 const FULL_SIZE = 1600;
-// The Dishes list shows it at 56 px: 320 covers that on 3x phone screens with room for a
-// larger slot later (the Day screen), at a small part of the full photo's bytes.
+// The Dishes list shows it at 56 px: 320 covers that on 3x phone screens with a margin,
+// at a small part of the full photo's bytes.
 const THUMBNAIL_SIZE = 320;
 
 const checkPixels = (width: number, height: number) => {
@@ -81,8 +81,9 @@ export const preparePhoto = async (bytes: Uint8Array): Promise<PreparedPhoto> =>
       source.clone().resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, { fit: "cover" }).webp().toBuffer(),
     ]);
     return { full, thumbnail };
-  } catch {
-    // The header read fine but the image data didn't: a truncated or broken file.
-    throw new UnsupportedPhotoError();
+  } catch (error) {
+    // The header read fine but the image data didn't: most likely a truncated or broken
+    // file, but possibly a fault in the image library. The cause tells them apart in logs.
+    throw new UnsupportedPhotoError(undefined, { cause: error });
   }
 };

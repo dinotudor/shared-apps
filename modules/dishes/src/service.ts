@@ -3,7 +3,7 @@ import type { Database } from "@shared-apps/db";
 import type { ObjectStorage } from "@shared-apps/storage";
 import { addDays, todayIn } from "./calendarDay.ts";
 import type { CalendarDay } from "./calendarDay.ts";
-import { DishNotFoundError, UnknownIngredientError } from "./errors.ts";
+import { DishNotFoundError, UnknownIngredientError, UnsupportedPhotoError } from "./errors.ts";
 import type { Dish, DishChanges, DishQuery, DishSummary, NewDish } from "./model.ts";
 import { preparePhoto } from "./photo.ts";
 import {
@@ -82,7 +82,10 @@ export type DishesConfig = {
   now?: () => Date;
   /** Where Dish photos are kept. */
   photos: ObjectStorage;
-  /** For failures the caller doesn't see: a replaced photo that couldn't be deleted. */
+  /**
+   * For failures the caller doesn't see in full: a replaced photo that couldn't be deleted,
+   * and the image library's error behind a photo refused as unsupported.
+   */
   log: { error: (fields: Record<string, unknown>, message: string) => void };
 };
 
@@ -151,7 +154,14 @@ export const createDishes = (
     setPhoto: async (dishId, bytes) => {
       // Before the work of resizing, which is wasted on a dish that isn't there.
       if (!(await isLiveDish(db, dishId))) throw new DishNotFoundError();
-      const { full, thumbnail } = await preparePhoto(bytes);
+      const { full, thumbnail } = await preparePhoto(bytes).catch((error: unknown) => {
+        // The member is told the photo can't be read. Whether the file was broken or the
+        // image library failed only shows in the cause, so that goes to the log.
+        if (error instanceof UnsupportedPhotoError && error.cause) {
+          log.error({ err: error.cause, dishId }, "could not read a dish photo");
+        }
+        throw error;
+      });
 
       const photoKey = `dishes/${dishId}/${randomUUID()}`;
       try {
@@ -178,9 +188,9 @@ export const createDishes = (
       if (replaced.previousKey) await deleteLeftover(dishId, replaced.previousKey);
     },
     removePhoto: async (dishId) => {
-      const replaced = await replacePhotoKey(db, dishId, null);
-      if (!replaced) throw new DishNotFoundError();
-      if (replaced.previousKey) await deleteLeftover(dishId, replaced.previousKey);
+      const removed = await replacePhotoKey(db, dishId, null);
+      if (!removed) throw new DishNotFoundError();
+      if (removed.previousKey) await deleteLeftover(dishId, removed.previousKey);
     },
   };
 };

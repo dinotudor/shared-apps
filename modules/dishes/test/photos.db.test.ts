@@ -137,6 +137,27 @@ describe("dish photos", () => {
     expect((await load(before.photoUrl ?? "")).status).toBe(200);
   });
 
+  it("logs a photo the image library couldn't read, with the dish's id", async () => {
+    const id = await newDish();
+    const jpeg = await sharp({
+      create: {
+        width: 400,
+        height: 300,
+        channels: 3,
+        background: { r: 0, g: 0, b: 0 },
+        noise: { type: "gaussian", mean: 128, sigma: 30 },
+      },
+    })
+      .jpeg()
+      .toBuffer();
+    // The header reads fine; the image data stops halfway.
+    const cut = new Uint8Array(jpeg.subarray(0, Math.floor(jpeg.length / 2)));
+
+    await expect(dishes.setPhoto(id, cut)).rejects.toThrow(UnsupportedPhotoError);
+
+    expect(loggedErrors.find((fields) => fields.dishId === id)?.err).toBeInstanceOf(Error);
+  });
+
   it("refuses a photo for a dish that doesn't exist, or is deleted", async () => {
     const id = await newDish();
     await dishes.delete(id);

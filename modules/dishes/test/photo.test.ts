@@ -100,6 +100,27 @@ describe("preparing a dish photo", () => {
     await expect(preparePhoto(broken)).rejects.toThrow(UnsupportedPhotoError);
   });
 
+  it("refuses a JPEG cut short, keeping the image library's error as the cause", async () => {
+    const jpeg = await sharp({
+      create: {
+        width: 400,
+        height: 300,
+        channels: 3,
+        background: { r: 0, g: 0, b: 0 },
+        noise: { type: "gaussian", mean: 128, sigma: 30 },
+      },
+    })
+      .jpeg()
+      .toBuffer();
+    // The header reads fine; the image data stops halfway.
+    const cut = new Uint8Array(jpeg.subarray(0, Math.floor(jpeg.length / 2)));
+
+    const error: unknown = await preparePhoto(cut).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(UnsupportedPhotoError);
+    expect((error as Error).cause).toBeInstanceOf(Error);
+  });
+
   it("accepts a HEIC photo, as iPhones take them", async () => {
     const { full } = await preparePhoto(await fixture("landscape-300x200.heic"));
 
