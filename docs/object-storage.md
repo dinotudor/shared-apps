@@ -1,6 +1,6 @@
 # Object storage
 
-The API keeps Dish photos in object storage, through the S3 API. Any S3-compatible service works. Locally it is SeaweedFS from `compose.yaml`. Production uses Google Cloud Storage through its S3 interoperability (the XML API with HMAC keys).
+The API keeps Dish photos in object storage, through the S3 API. Any S3-compatible service works. Locally it is SeaweedFS from `compose.yaml`. Production uses Google Cloud Storage through its S3 interoperability (the XML API with HMAC keys). Why: [ADR 0012](adr/0012-dish-photos-in-s3-compatible-object-storage.md).
 
 The bucket stays private. The API hands the frontend signed URLs, valid for 12 hours and the same all through a 6-hour window, so browsers can cache the photos ([`packages/storage`](../packages/storage/src/storage.ts)).
 
@@ -10,7 +10,7 @@ The API refuses to start without these (`apps/api/src/config.ts`). [`apps/api/.e
 
 | Variable | What it is |
 |---|---|
-| `S3_ENDPOINT` | The service's URL. Leave unset for AWS S3 itself. |
+| `S3_ENDPOINT` | The service's URL: `https://storage.googleapis.com` for Google Cloud Storage. AWS S3 works too, with its regional endpoint (`https://s3.<region>.amazonaws.com`). |
 | `S3_REGION` | The region the requests are signed for. `auto` for Google Cloud Storage. |
 | `S3_BUCKET` | The bucket's name. |
 | `S3_ACCESS_KEY_ID` | The access key. For Google Cloud Storage, the HMAC key's access ID (`GOOG…`). |

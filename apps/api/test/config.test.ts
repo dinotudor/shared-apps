@@ -11,6 +11,7 @@ const required = {
   GOOGLE_CLIENT_SECRET: "client-secret",
   AUTH_ALLOWED_EMAILS: "ana@example.com, bruno@example.com",
   AUTH_TRUSTED_ORIGINS: "http://localhost:5173",
+  S3_ENDPOINT: "http://127.0.0.1:8333",
   S3_REGION: "us-east-1",
   S3_BUCKET: "dish-photos",
   S3_ACCESS_KEY_ID: "access-key",
@@ -25,7 +26,7 @@ const auth = {
   cookieDomain: undefined,
 };
 const storage = {
-  endpoint: undefined,
+  endpoint: "http://127.0.0.1:8333",
   region: "us-east-1",
   bucket: "dish-photos",
   accessKeyId: "access-key",

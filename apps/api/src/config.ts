@@ -63,8 +63,8 @@ const configSchema = z
     // Production only: the parent domain of the API and the frontends, to share the cookie.
     AUTH_COOKIE_DOMAIN: z.hostname().optional(),
     // Object storage for dish photos: any S3-compatible service (docs/object-storage.md).
-    // Unset for AWS S3 itself; SeaweedFS locally, https://storage.googleapis.com in production.
-    S3_ENDPOINT: httpUrl.optional(),
+    // Required, so a missing one stops startup: SeaweedFS locally, Google Cloud Storage in production.
+    S3_ENDPOINT: httpUrl,
     // Google Cloud Storage takes its bucket's location, or "auto".
     S3_REGION: z.string().min(1),
     S3_BUCKET: z.string().min(1),
