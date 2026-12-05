@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { noPhotos } from "./noPhotos.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createCallerFactory, router, silentCallLogger } from "@shared-apps/api-core";
 import type { Viewer } from "@shared-apps/auth";
@@ -30,7 +31,7 @@ const errorOf = async (call: Promise<unknown>) => {
 beforeAll(async () => {
   database = await startTestDatabase();
   await createTestUser(database.db, { id: ANA.id, name: ANA.name, email: "ana@example.com" });
-  dishes = createDishes(database.db, { timeZone: "America/Sao_Paulo" });
+  dishes = createDishes(database.db, { timeZone: "America/Sao_Paulo", ...noPhotos });
 });
 
 afterAll(async () => {

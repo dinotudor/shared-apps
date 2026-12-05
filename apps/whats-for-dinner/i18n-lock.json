@@ -153,6 +153,12 @@
     "It leaves the dish list and planning. Past days still show it, and its scores are kept. This can't be undone.": "8248a0394474eafe",
     "Change photo": "c5fbcb8b00ea0d6e",
     "Add photo": "c0660be883042656",
-    "Photos are saved from a later version.": "059b54cde246c1c2"
+    "The dish was saved, but not its photo": "35a95872d903e7d4",
+    "This photo is over $1. Choose a smaller one.": "5bd4f9e33b040dd5",
+    "This file isn't a photo the app can read. Use a JPEG, PNG, WebP or HEIC photo.": "089424bf55791b3f",
+    "Couldn't save the photo. Please try again in a moment.": "622054c83d94d3ef",
+    "This browser can't preview this photo. It's still saved with the dish.": "ef28e36307ef2be5",
+    "JPEG, PNG, WebP or HEIC, up to $1.": "79da629d105ad284",
+    "Remove photo": "f46512ab2099fb0c"
   }
 }

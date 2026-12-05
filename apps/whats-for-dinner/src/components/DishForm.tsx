@@ -8,12 +8,13 @@ import type {
   DishFormValues,
   FieldError,
   IngredientRow,
+  PhotoError,
 } from "../dishes/dishForm.ts";
 import { DISHES_PATH, dishPath } from "../dishes/paths.ts";
 import type { DishFailure } from "../server/dishForm.ts";
 import { AnyLink } from "./AnyLink.tsx";
 import type { LinkComponent } from "./AnyLink.tsx";
-import { PhotoPicker } from "./PhotoPicker.tsx";
+import { photoErrorMessage, PhotoPicker } from "./PhotoPicker.tsx";
 import styles from "./DishForm.module.css";
 
 /**
@@ -38,6 +39,8 @@ export type DishFormProps = {
   /** The last delete failed. */
   deleteFailed?: boolean;
   photoUrl?: string | null;
+  /** The dish was saved but its photo wasn't, and why: after a save that redirected here. */
+  photoNotSaved?: PhotoError | null | undefined;
   save: FormAction;
   /** Deletes the dish. Only an edit has it. */
   remove?: FormAction;
@@ -111,7 +114,7 @@ export const DishForm = component$<DishFormProps>((props) => {
   });
 
   const hasFieldErrors =
-    Boolean(errors?.name ?? errors?.instructions) ||
+    Boolean(errors?.name ?? errors?.instructions ?? errors?.photo) ||
     Object.keys(errors?.ingredients ?? {}).length > 0;
   const lastIndex = state.rows.length - 1;
 
@@ -136,6 +139,10 @@ export const DishForm = component$<DishFormProps>((props) => {
           <Alert variant="warning" title={_`Couldn't save the dish`}>
             {_`Please try again in a moment.`}
           </Alert>
+        ) : props.photoNotSaved ? (
+          <Alert variant="warning" title={_`The dish was saved, but not its photo`}>
+            {photoErrorMessage(props.photoNotSaved)}
+          </Alert>
         ) : props.deleteFailed ? (
           <Alert variant="warning" title={_`Couldn't delete the dish`}>
             {_`Please try again in a moment.`}
@@ -148,13 +155,18 @@ export const DishForm = component$<DishFormProps>((props) => {
       <form
         class="stack"
         method="post"
+        // Sends the photo's bytes: a form posted without JavaScript sends only its name.
+        enctype="multipart/form-data"
         action={save.path}
         // Our messages, not the browser's: the server checks every field (dishForm.ts).
         noValidate
         preventdefault:submit={Boolean(save.submit$)}
         onSubmit$={(_event, form) => save.submit$?.(new FormData(form))}
       >
-        <PhotoPicker photoUrl={props.photoUrl ?? null} />
+        <PhotoPicker
+          photoUrl={props.photoUrl ?? null}
+          error={errors?.photo ?? props.photoNotSaved ?? undefined}
+        />
 
         <TextField
           name="name"

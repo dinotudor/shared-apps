@@ -17,7 +17,14 @@ import type { Database } from "@shared-apps/db";
 import type { CalendarDay } from "./calendarDay.ts";
 import { dish, ingredient, rating } from "./schema.ts";
 import { DishSort } from "./model.ts";
-import type { Dish, DishChanges, DishQuery, DishSummary, FedUp, NewDish } from "./model.ts";
+import type {
+  DishChanges,
+  DishQuery,
+  FedUp,
+  NewDish,
+  StoredDish,
+  StoredDishSummary,
+} from "./model.ts";
 
 /**
  * One row per rated dish: what the list and the dish page show about its ratings. A
@@ -79,7 +86,7 @@ export const findDish = async (
   db: Database,
   { viewerId, today }: RatingView,
   id: string,
-): Promise<Dish | null> => {
+): Promise<StoredDish | null> => {
   const ratings = ratingsOf(db, viewerId, today);
   const row = (
     await db
@@ -147,7 +154,7 @@ export const listDishes = (
   db: Database,
   { viewerId, today }: RatingView,
   { search, sort }: DishQuery,
-): Promise<DishSummary[]> => {
+): Promise<StoredDishSummary[]> => {
   const ratings = ratingsOf(db, viewerId, today);
   const pattern = search ? containing(search) : null;
   const found = pattern
@@ -168,6 +175,7 @@ export const listDishes = (
       createdById: dish.createdById,
       createdAt: dish.createdAt,
       updatedAt: dish.updatedAt,
+      photoKey: dish.photoKey,
       ...ratingColumns(ratings),
     })
     .from(dish)
@@ -226,8 +234,34 @@ export const saveFedUpUntil = async (
   return true;
 };
 
+/**
+ * Sets the dish's photo key, or clears it with null, and returns the key it had. Null when
+ * there is no such dish or it is deleted.
+ */
+export const replacePhotoKey = (
+  db: Database,
+  id: string,
+  photoKey: string | null,
+): Promise<{ previousKey: string | null } | null> =>
+  db.transaction(async (tx) => {
+    // Locks the row, so two uploads at once each see the key the other replaced.
+    const current = (
+      await tx
+        .select({ photoKey: dish.photoKey })
+        .from(dish)
+        .where(and(eq(dish.id, id), isNull(dish.deletedAt)))
+        .for("update")
+    ).at(0);
+    if (!current) return null;
+    await tx
+      .update(dish)
+      .set({ photoKey, updatedAt: sql`now()` })
+      .where(eq(dish.id, id));
+    return { previousKey: current.photoKey };
+  });
+
 /** A dish with this id exists and isn't deleted. */
-const isLiveDish = async (db: Database, id: string) =>
+export const isLiveDish = async (db: Database, id: string) =>
   (
     await db
       .select({ id: dish.id })

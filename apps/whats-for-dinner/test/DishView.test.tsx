@@ -146,6 +146,23 @@ describe("DishView", () => {
     expect(text(get(screen, "h1 + p"))).toMatch(/😍$/);
   });
 
+  it("shows the dish's photo above its name and scores, described by the dish's name", async () => {
+    const { screen } = await renderView(lasanha({ photoUrl: "/photos/d1.webp" }));
+
+    const img = screen.querySelector(`.${styles.photo} img`);
+    expect(img?.getAttribute("src")).toBe("/photos/d1.webp");
+    expect(img?.getAttribute("alt")).toBe("Lasanha de berinjela");
+    expect(screen.querySelector(`.${styles.photo}`)?.getAttribute("aria-hidden")).toBeFalsy();
+  });
+
+  it("shows a quiet placeholder, hidden from screen readers, for a dish without a photo", async () => {
+    const { screen } = await renderView(lasanha());
+
+    const placeholder = screen.querySelector(`.${styles.photo}`);
+    expect(placeholder?.getAttribute("aria-hidden")).toBe("true");
+    expect(placeholder?.querySelector("img")).toBeFalsy();
+  });
+
   it("leaves out the creator when they are no longer a member", async () => {
     const { screen } = await renderView(lasanha({ createdBy: null }));
 

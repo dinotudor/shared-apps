@@ -2,6 +2,7 @@ import { createAuth } from "@shared-apps/auth";
 import { createDatabase } from "@shared-apps/db";
 import { createDishes } from "@shared-apps/dishes";
 import { createJobRunner } from "@shared-apps/jobs";
+import { createObjectStorage } from "@shared-apps/storage";
 import { createMembership } from "@shared-apps/membership";
 import { buildApp } from "./app.ts";
 import { ConfigError, parseConfig } from "./config.ts";
@@ -57,7 +58,16 @@ const jobs = createJobRunner({
   stopTimeoutMs: JOBS_STOP_TIMEOUT_MS,
 });
 const membership = createMembership(database.db);
-const dishes = createDishes(database.db, config.whatsForDinner);
+const dishes = createDishes(database.db, {
+  ...config.whatsForDinner,
+  photos: createObjectStorage(config.storage),
+  // Forwards to app.log, which exists by the time a request replaces a photo.
+  log: {
+    error: (fields, message) => {
+      app.log.error(fields, message);
+    },
+  },
+});
 const app = buildApp(config, {
   database,
   jobs,

@@ -33,13 +33,25 @@ export type Dish = DishRatings & {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
+  /**
+   * GLOSSARY: Dish photo, at web size; null when the dish has none. A signed URL into
+   * private storage, the same all through a few hours, so browsers can cache it.
+   */
+  photoUrl: string | null;
 };
 
 /** A dish in a list: enough for its card, without ingredients. */
 export type DishSummary = Pick<
   Dish,
   "id" | "name" | "createdById" | "createdAt" | "updatedAt" | keyof DishRatings
->;
+> & {
+  /** The Dish photo as a small square, signed like Dish.photoUrl; null when it has none. */
+  thumbnailUrl: string | null;
+};
+
+/** A dish as stored: where its photo is, not yet the URLs to show it at. */
+export type StoredDish = Omit<Dish, "photoUrl"> & { photoKey: string | null };
+export type StoredDishSummary = Omit<DishSummary, "thumbnailUrl"> & { photoKey: string | null };
 
 export const DishSort = {
   /** Newest first. */

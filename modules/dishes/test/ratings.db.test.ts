@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { noPhotos } from "./noPhotos.ts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createCallerFactory, router, silentCallLogger } from "@shared-apps/api-core";
 import type { Viewer } from "@shared-apps/auth";
@@ -39,7 +40,11 @@ beforeAll(async () => {
   for (const { id, name } of [ANA, BRUNO, CAIO]) {
     await createTestUser(database.db, { id, name, email: `${id}@example.com` });
   }
-  dishes = createDishes(database.db, { timeZone: "America/Sao_Paulo", now: () => now });
+  dishes = createDishes(database.db, {
+    timeZone: "America/Sao_Paulo",
+    now: () => now,
+    ...noPhotos,
+  });
 });
 
 beforeEach(() => {

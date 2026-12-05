@@ -33,13 +33,13 @@ export const loadDishes = async (
       search: query.search || undefined,
       sort: query.sort,
     });
-    const dishes = found.map(({ id, name }) => ({
+    const dishes = found.map(({ id, name, thumbnailUrl }) => ({
       id,
       name,
       // STUB(#22): ratings and Times cooked come with the ratings API.
       ratings: null,
-      // STUB(#23): photos come with object storage.
-      photoUrl: null,
+      // The small square: a card shows it at 56 px, so the full photo would be wasted.
+      photoUrl: thumbnailUrl,
     }));
     return { query, result: { ok: true, dishes } };
   } catch (error) {

@@ -27,6 +27,15 @@ const config: Config = {
     trustedOrigins: [WEB],
     cookieDomain: undefined,
   },
+  // Never reached: these tests store no photos.
+  storage: {
+    endpoint: "http://unused.invalid",
+    region: "unused",
+    bucket: "unused",
+    accessKeyId: "unused",
+    secretAccessKey: "unused",
+    forcePathStyle: true,
+  },
   whatsForDinner: { timeZone: "America/Sao_Paulo" },
 };
 

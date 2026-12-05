@@ -50,8 +50,7 @@ const detailOf = (dish: Dish, viewerId: string, names: Map<string, string>): Dis
   id: dish.id,
   name: dish.name,
   createdBy: dish.createdById === null ? null : (names.get(dish.createdById) ?? null),
-  // STUB(#23): photos come with object storage.
-  photoUrl: null,
+  photoUrl: dish.photoUrl,
   ingredients: dish.ingredients,
   instructions: dish.instructions,
   averageScore: dish.averageScore,

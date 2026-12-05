@@ -4,7 +4,7 @@ import type { DocumentHead } from "@qwik.dev/router";
 import { _ } from "compiled-i18n";
 import { Alert, buttonClass, StatusMessage } from "@shared-apps/design-system";
 import { DishForm } from "../../../../components/DishForm.tsx";
-import { EMPTY_DISH_FORM } from "../../../../dishes/dishForm.ts";
+import { EMPTY_DISH_FORM, photoErrorFrom } from "../../../../dishes/dishForm.ts";
 import { DISHES_PATH } from "../../../../dishes/paths.ts";
 import { apiFor } from "../../../../server/api.ts";
 import { deleteDish, loadDishForm, saveDish } from "../../../../server/dishForm.ts";
@@ -41,7 +41,7 @@ export default component$(() => {
   const page = useDishForm();
   const save = useSaveDish();
   const remove = useDeleteDish();
-  const { params } = useLocation();
+  const { params, url } = useLocation();
   // A successful save redirects, so a value here is always a failed save.
   const failed = save.value ?? null;
 
@@ -72,6 +72,9 @@ export default component$(() => {
       failure={failed?.failure}
       deleteFailed={remove.value?.ok === false}
       photoUrl={dish?.photoUrl ?? null}
+      // Set by a save that kept the dish but not its photo (server/dishForm.ts). Not after
+      // the next failed save, which says what is wrong this time.
+      photoNotSaved={failed ? null : photoErrorFrom(url.searchParams.get("photo"))}
       save={{
         path: save.actionPath,
         submit$: $((data: FormData) => save.submit(data)),

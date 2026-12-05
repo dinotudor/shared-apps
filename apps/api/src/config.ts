@@ -62,6 +62,19 @@ const configSchema = z
     AUTH_TRUSTED_ORIGINS: commaList(origin),
     // Production only: the parent domain of the API and the frontends, to share the cookie.
     AUTH_COOKIE_DOMAIN: z.hostname().optional(),
+    // Object storage for dish photos: any S3-compatible service (docs/object-storage.md).
+    // Required, so a missing one stops startup: SeaweedFS locally, any S3-compatible service in production.
+    S3_ENDPOINT: httpUrl,
+    // The region requests are signed for. Services without regions take "auto" or "us-east-1".
+    S3_REGION: z.string().min(1),
+    S3_BUCKET: z.string().min(1),
+    S3_ACCESS_KEY_ID: z.string().min(1),
+    S3_SECRET_ACCESS_KEY: z.string().min(1),
+    // host/bucket/key instead of bucket.host/key: SeaweedFS needs it.
+    S3_FORCE_PATH_STYLE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
     // What's for dinner's one time zone: what "today" means there (brief D1).
     WFD_TIME_ZONE: timeZone.default("America/Sao_Paulo"),
   })
@@ -78,6 +91,14 @@ const configSchema = z
       allowedEmails: env.AUTH_ALLOWED_EMAILS,
       trustedOrigins: env.AUTH_TRUSTED_ORIGINS,
       cookieDomain: env.AUTH_COOKIE_DOMAIN,
+    },
+    storage: {
+      endpoint: env.S3_ENDPOINT,
+      region: env.S3_REGION,
+      bucket: env.S3_BUCKET,
+      accessKeyId: env.S3_ACCESS_KEY_ID,
+      secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+      forcePathStyle: env.S3_FORCE_PATH_STYLE,
     },
     whatsForDinner: { timeZone: env.WFD_TIME_ZONE },
   }));

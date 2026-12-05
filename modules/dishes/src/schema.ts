@@ -21,6 +21,10 @@ export const dish = dishes.table("dish", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   instructions: text("instructions").notNull().default(""),
+  // GLOSSARY: Dish photo. Where its objects are in storage, `<key>/full.webp` and
+  // `<key>/thumbnail.webp`; null when the dish has none. A new key for every photo, so a
+  // browser never shows a replaced photo from its cache.
+  photoKey: text("photo_key"),
   // Null once the creator's account is deleted: the dish stays for the other members.
   createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

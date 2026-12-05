@@ -34,6 +34,10 @@ _Avoid_: Permission level
 Something the family cooks for dinner, with its ingredients and instructions. Saved once and planned on as many days as the family likes.
 _Avoid_: Recipe, meal (a meal is a planned dinner on a day)
 
+**Dish photo**:
+A picture of a dish, one at most, that members upload from the Edit screen. It is shown on the Dish screen, as a thumbnail in the Dishes list, and on the Edit screen. Replacing or removing it deletes the old picture.
+_Avoid_: Image, picture (in code), cover
+
 **Ingredient**:
 One item in a dish's ordered list, with a name and an optional free-text quantity such as "2 cups".
 _Avoid_: Item, component
