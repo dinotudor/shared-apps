@@ -142,15 +142,15 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...required, HOST: "" })).toThrow(ConfigError);
   });
 
-  it("reads an S3-compatible service's endpoint and path-style URLs, as SeaweedFS and Google Cloud Storage need", () => {
+  it("reads an S3-compatible service's endpoint and path-style URLs", () => {
     const config = parseConfig({
       ...required,
-      S3_ENDPOINT: "https://storage.googleapis.com",
+      S3_ENDPOINT: "https://objects.example.com",
       S3_FORCE_PATH_STYLE: "true",
     });
 
     expect(config.storage).toMatchObject({
-      endpoint: "https://storage.googleapis.com",
+      endpoint: "https://objects.example.com",
       forcePathStyle: true,
     });
   });

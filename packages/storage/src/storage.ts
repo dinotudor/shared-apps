@@ -10,7 +10,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /** Where objects are kept: any S3-compatible service. */
 export type StorageConfig = {
-  /** The service's URL, such as https://storage.googleapis.com. */
+  /** The service's URL, such as http://127.0.0.1:8333 for the local SeaweedFS. */
   endpoint: string;
   region: string;
   bucket: string;
