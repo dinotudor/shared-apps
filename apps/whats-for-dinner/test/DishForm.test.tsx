@@ -244,6 +244,18 @@ describe("DishForm: editing and deleting", () => {
     );
   });
 
+  // Chrome can't draw HEIC: a picked iPhone photo would show as a broken image.
+  it("says when the browser can't draw the photo's preview, instead of a broken image", async () => {
+    const { screen, userEvent } = await renderEdit({ photoUrl: "/photos/moqueca.heic" });
+
+    await userEvent(screen.querySelector("label img"), "error");
+
+    expect(screen.querySelector("label img")).toBeFalsy();
+    expect(text(screen)).toContain(
+      "This browser can't preview this photo. It's still saved with the dish.",
+    );
+  });
+
   it("offers Remove photo, posted with the form, only when the dish has a photo", async () => {
     const without = await renderEdit();
     const withPhoto = await renderEdit({ photoUrl: "/photos/moqueca.jpg" });

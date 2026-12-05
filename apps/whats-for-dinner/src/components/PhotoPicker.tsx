@@ -37,19 +37,32 @@ export const PhotoPicker = component$<PhotoPickerProps>(({ photoUrl, error }) =>
   const preview = useSignal<string | null>(null);
   const removing = useSignal(false);
   const tooLarge = useSignal(false);
+  // The image the browser couldn't draw, such as a HEIC photo in Chrome.
+  const unpreviewable = useSignal<string | null>(null);
   const messageId = useId();
   const shownError = tooLarge.value ? PhotoError.TooLarge : error;
-  const shown = preview.value ?? (removing.value ? null : photoUrl);
+  const picked = preview.value ?? (removing.value ? null : photoUrl);
+  const shown = picked === unpreviewable.value ? null : picked;
+  const noPreview = picked !== null && shown === null;
 
   return (
     <div class={styles.picker}>
       <label class={styles.target}>
         {shown ? (
-          <img class={styles.photo} src={shown} alt="" width={640} height={480} />
+          <img
+            class={styles.photo}
+            src={shown}
+            alt=""
+            width={640}
+            height={480}
+            onError$={() => {
+              unpreviewable.value = shown;
+            }}
+          />
         ) : (
           <Icon name="camera" size={24} />
         )}
-        <span class={styles.label}>{shown ? _`Change photo` : _`Add photo`}</span>
+        <span class={styles.label}>{picked ? _`Change photo` : _`Add photo`}</span>
         <input
           class="visuallyHidden"
           type="file"
@@ -78,7 +91,9 @@ export const PhotoPicker = component$<PhotoPickerProps>(({ photoUrl, error }) =>
       <p id={messageId} class={shownError ? styles.error : styles.hint}>
         {shownError
           ? photoErrorMessage(shownError)
-          : _`JPEG, PNG, WebP or HEIC, up to ${photoLimit()}.`}
+          : noPreview
+            ? _`This browser can't preview this photo. It's still saved with the dish.`
+            : _`JPEG, PNG, WebP or HEIC, up to ${photoLimit()}.`}
       </p>
       {photoUrl && (
         <Checkbox
