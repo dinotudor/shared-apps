@@ -1,6 +1,6 @@
-import { readDishForm } from "../dishes/dishForm.ts";
-import type { DishFormErrors, DishFormValues } from "../dishes/dishForm.ts";
-import { DISHES_PATH, dishPath, dishesHref } from "../dishes/paths.ts";
+import { PhotoError, readDishForm, readPhotoChange } from "../dishes/dishForm.ts";
+import type { DishFormErrors, DishFormValues, PhotoChange } from "../dishes/dishForm.ts";
+import { DISHES_PATH, dishEditPath, dishPath, dishesHref } from "../dishes/paths.ts";
 import type { ApiClient } from "./api.ts";
 
 type DishesApi = Pick<ApiClient, "dishes">;
@@ -63,8 +63,7 @@ export const loadDishForm = async (
         quantity: quantity ?? "",
       })),
     };
-    // STUB(#23): photos come with object storage.
-    return { ok: true, dish: { id: dish.id, name: dish.name, values, photoUrl: null } };
+    return { ok: true, dish: { id: dish.id, name: dish.name, values, photoUrl: dish.photoUrl } };
   } catch (error) {
     if (isDishNotFound(error) || errorData(error).code === "BAD_REQUEST") {
       return { ok: false, reason: "notFound" };
@@ -74,11 +73,51 @@ export const loadDishForm = async (
   }
 };
 
+/** The photo's API errors a member can act on, by domain code. */
+const PHOTO_ERRORS: Record<string, PhotoError> = {
+  photo_too_large: PhotoError.TooLarge,
+  unsupported_photo: PhotoError.Unsupported,
+};
+
+/**
+ * Applies the photo change to a saved dish. Returns why it failed, or null once done; an
+ * unexpected failure goes to `report`.
+ */
+const savePhoto = async (
+  api: DishesApi,
+  dishId: string,
+  change: PhotoChange,
+  report: (error: unknown) => void,
+): Promise<PhotoError | null> => {
+  try {
+    if (change.kind === "replace") {
+      // Multipart, as the browser sent it: tRPC's httpLink posts FormData as it is.
+      const form = new FormData();
+      form.set("dishId", dishId);
+      form.set("photo", change.file);
+      await api.dishes.setPhoto.mutate(form);
+    } else if (change.kind === "remove") {
+      await api.dishes.removePhoto.mutate({ dishId });
+    }
+    return null;
+  } catch (error) {
+    const { domainCode, code } = errorData(error);
+    const known = typeof domainCode === "string" ? PHOTO_ERRORS[domainCode] : undefined;
+    if (known) return known;
+    // Past the API's body limit, before the dishes module could say so.
+    if (code === "PAYLOAD_TOO_LARGE") return PhotoError.TooLarge;
+    report(error);
+    return PhotoError.Failed;
+  }
+};
+
 /**
  * Saves the posted form: creates a dish when `id` is null, otherwise updates that dish,
- * keeping the ids of the ingredients it already has (docs/adr/0007). Invalid input never
- * reaches the API. Afterwards a new dish goes to Dishes, listed newest first so it shows
- * at the top, and an edited dish goes to its own page.
+ * keeping the ids of the ingredients it already has (docs/adr/0007), then its photo.
+ * Invalid input, a photo over 5 MB included, never reaches the API. Afterwards a new dish
+ * goes to Dishes, listed newest first so it shows at the top, and an edited dish goes to
+ * its own page. When the dish saved but its photo didn't, it goes to the dish's Edit
+ * screen instead, which says why (`?photo=`): New dish again would create it twice.
  */
 export const saveDish = async (
   api: DishesApi,
@@ -87,14 +126,32 @@ export const saveDish = async (
   report: (error: unknown) => void,
 ): Promise<SaveOutcome> => {
   const form = readDishForm(posted);
-  if (!form.ok) return { ok: false, values: form.values, errors: form.errors, failure: null };
+  const photo = readPhotoChange(posted);
+  if (!form.ok || photo.kind === "invalid") {
+    const errors = form.ok ? { ingredients: {} } : form.errors;
+    return {
+      ok: false,
+      values: form.values,
+      errors: photo.kind === "invalid" ? { ...errors, photo: photo.error } : errors,
+      failure: null,
+    };
+  }
   try {
+    let dishId: string;
+    let redirectTo: string;
     if (id === null) {
-      await api.dishes.create.mutate(form.input);
-      return { ok: true, redirectTo: dishesHref({ search: "", sort: "recent" }) };
+      dishId = (await api.dishes.create.mutate(form.input)).id;
+      redirectTo = dishesHref({ search: "", sort: "recent" });
+    } else {
+      await api.dishes.update.mutate({ id, ...form.input });
+      dishId = id;
+      redirectTo = dishPath(id);
     }
-    await api.dishes.update.mutate({ id, ...form.input });
-    return { ok: true, redirectTo: dishPath(id) };
+    const photoError = await savePhoto(api, dishId, photo, report);
+    return {
+      ok: true,
+      redirectTo: photoError ? `${dishEditPath(dishId)}?photo=${photoError}` : redirectTo,
+    };
   } catch (error) {
     const notFound = isDishNotFound(error);
     if (!notFound) report(error);

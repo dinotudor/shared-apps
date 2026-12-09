@@ -28,6 +28,7 @@ const dish = (changes: Partial<Dish> = {}) => ({
   averageScore: null,
   fedUp: [],
   scores: [],
+  photoUrl: null,
   ...changes,
 });
 
@@ -78,6 +79,19 @@ describe("loadDish (Dish page loader)", () => {
         photoUrl: null,
       },
     });
+  });
+
+  it("gives the dish's photo at web size", async () => {
+    const photoUrl = "https://storage.example.com/dishes/a/p/full.webp?X-Amz-Signature=b";
+
+    const page = await loadDish(
+      clientWith({ get: () => Promise.resolve(dish({ photoUrl })) }),
+      DISH_ID,
+      VIEWER,
+      vi.fn(),
+    );
+
+    expect(page.ok && page.dish.photoUrl).toBe(photoUrl);
   });
 
   it("has no creator name when the creator is no longer a member", async () => {

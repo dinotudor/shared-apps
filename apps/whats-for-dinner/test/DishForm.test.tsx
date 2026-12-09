@@ -75,13 +75,40 @@ describe("DishForm: new dish", () => {
     expect(byLabel(screen, "Remove ingredient 1")).toBeTruthy();
   });
 
-  it("offers a photo picker for images that doesn't upload yet (#23)", async () => {
+  it("posts the picked photo with the form, as a file upload", async () => {
     const { screen } = await renderForm();
 
     const picker = screen.querySelector<HTMLInputElement>('input[type="file"]');
+    expect(picker?.getAttribute("name")).toBe("photo");
+    // image/*, not a list of types: iPhones then send a JPEG instead of HEIC.
     expect(picker?.getAttribute("accept")).toBe("image/*");
-    expect(picker?.hasAttribute("name")).toBe(false);
+    expect(picker?.closest("form")).toBe(saveForm(screen));
+    // Without it, a form posted without JavaScript sends the file's name, not the file.
+    expect(saveForm(screen)?.getAttribute("enctype")).toBe("multipart/form-data");
     expect(text(picker?.closest("label"))).toContain("Add photo");
+  });
+
+  it("says which photos it takes", async () => {
+    const { screen } = await renderForm();
+
+    expect(text(screen)).toContain("JPEG, PNG, WebP or HEIC, up to 5 MB.");
+  });
+
+  it.each([
+    ["tooLarge", "This photo is over 5 MB. Choose a smaller one."],
+    [
+      "unsupported",
+      "This file isn't a photo the app can read. Use a JPEG, PNG, WebP or HEIC photo.",
+    ],
+  ] as const)("says why a %s photo wasn't taken, next to the picker", async (photo, message) => {
+    const { screen } = await renderForm({ errors: { ingredients: {}, photo } });
+
+    const picker = screen.querySelector<HTMLInputElement>('input[type="file"]');
+    const described = screen.querySelector(
+      `#${picker?.getAttribute("aria-describedby") ?? "none"}`,
+    );
+    expect(text(described)).toContain(message);
+    expect(text(screen.querySelector('[role="alert"]'))).toBe("Check the fields marked below.");
   });
 });
 
@@ -215,6 +242,37 @@ describe("DishForm: editing and deleting", () => {
     expect(withPhoto.screen.querySelector("label img")?.getAttribute("src")).toBe(
       "/photos/moqueca.jpg",
     );
+  });
+
+  // Chrome can't draw HEIC: a picked iPhone photo would show as a broken image.
+  it("says when the browser can't draw the photo's preview, instead of a broken image", async () => {
+    const { screen, userEvent } = await renderEdit({ photoUrl: "/photos/moqueca.heic" });
+
+    await userEvent(screen.querySelector("label img"), "error");
+
+    expect(screen.querySelector("label img")).toBeFalsy();
+    expect(text(screen)).toContain(
+      "This browser can't preview this photo. It's still saved with the dish.",
+    );
+  });
+
+  it("offers Remove photo, posted with the form, only when the dish has a photo", async () => {
+    const without = await renderEdit();
+    const withPhoto = await renderEdit({ photoUrl: "/photos/moqueca.jpg" });
+
+    const removeBox = (screen: HTMLElement) =>
+      screen.querySelector<HTMLInputElement>('input[type="checkbox"][name="removePhoto"]');
+    expect(removeBox(without.screen)).toBeFalsy();
+    expect(removeBox(withPhoto.screen)?.closest("form")).toBe(saveForm(withPhoto.screen));
+    expect(text(removeBox(withPhoto.screen)?.closest("label"))).toBe("Remove photo");
+  });
+
+  it("says the dish was saved but its photo wasn't, and why", async () => {
+    const { screen } = await renderEdit({ photoNotSaved: "unsupported" });
+
+    const alert = text(screen.querySelector('[role="alert"]'));
+    expect(alert).toContain("The dish was saved, but not its photo");
+    expect(alert).toContain("This file isn't a photo the app can read.");
   });
 
   it("asks before deleting, and says what deleting does", async () => {

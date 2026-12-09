@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import { publicProcedure, router } from "@shared-apps/api-core";
 import { buildApp } from "../src/app.ts";
 import type { AppDependencies } from "../src/app.ts";
@@ -81,6 +82,41 @@ describe("api", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual(Array(calls).fill({ result: { data: { ok: true } } }));
+  });
+
+  describe("a form with a file, as the Edit screen sends a dish photo", () => {
+    // Reports the size of the file it is sent.
+    const uploads = router({
+      upload: publicProcedure
+        .input(z.instanceof(FormData))
+        .mutation(({ input }) => ({ bytes: (input.get("photo") as File).size })),
+    });
+
+    /**
+     * Posts a form with `bytes` zeros as its photo, over real HTTP: Fastify's inject() fakes
+     * the request stream in a way tRPC's adapter can't read a multipart body from.
+     */
+    const upload = async (bytes: number) => {
+      const api = await startApp(uploads);
+      const address = await api.listen({ port: 0, host: "127.0.0.1" });
+      const form = new FormData();
+      form.set("photo", new File([new Uint8Array(bytes)], "photo.jpg", { type: "image/jpeg" }));
+      return fetch(`${address}/trpc/upload`, { method: "POST", body: form });
+    };
+
+    // Over the 5 MB a photo may be, so the dishes module can say "too large" itself.
+    it("accepts a file just over 5 MB", async () => {
+      const response = await upload(5.5 * 1024 * 1024);
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ result: { data: { bytes: 5.5 * 1024 * 1024 } } });
+    });
+
+    it("refuses a body over 6 MB without reading the rest, as 413", async () => {
+      const response = await upload(7 * 1024 * 1024);
+
+      expect(response.status).toBe(413);
+    });
   });
 
   it("logs an unexpected procedure error with its path, and returns 500", async () => {

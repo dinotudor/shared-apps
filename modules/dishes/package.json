@@ -11,7 +11,10 @@
     "@shared-apps/api-core": "workspace:*",
     "@shared-apps/auth": "workspace:*",
     "@shared-apps/db": "workspace:*",
+    "@shared-apps/storage": "workspace:*",
     "drizzle-orm": "catalog:",
+    "heic-decode": "^2.1.0",
+    "sharp": "^0.34.5",
     "zod": "catalog:"
   },
   "devDependencies": {

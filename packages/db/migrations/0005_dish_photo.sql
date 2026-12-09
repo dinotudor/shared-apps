@@ -1,0 +1,1 @@
+ALTER TABLE "dishes"."dish" ADD COLUMN "photo_key" text;

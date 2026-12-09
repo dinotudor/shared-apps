@@ -25,7 +25,7 @@ You need [pnpm](https://pnpm.io/installation) 12 and Docker. pnpm downloads the 
 
 ```sh
 pnpm install
-docker compose up -d --wait                  # PostgreSQL on 127.0.0.1:5433
+docker compose up -d --wait                  # PostgreSQL on 127.0.0.1:5433, SeaweedFS (S3) on :8333
 cp apps/api/.env.example apps/api/.env       # points DATABASE_URL at it; fill in the sign-in values
 pnpm db:migrate
 pnpm dev:wfdinner  # API on http://127.0.0.1:3000 and What's for dinner on http://localhost:5173
@@ -52,7 +52,7 @@ curl http://127.0.0.1:3000/trpc/health.ping
 # {"result":{"data":{"ok":true}}}
 ```
 
-The API reads `PORT`, `HOST`, `LOG_LEVEL` and `DATABASE_URL` (required) from the environment and refuses to start if any of them is invalid. See [`apps/api/.env.example`](apps/api/.env.example). The frontend reads `API_URL` (see [`apps/whats-for-dinner/.env.example`](apps/whats-for-dinner/.env.example)). In dev it defaults to the local API, and the production server refuses to start without it. Only its server code reads it: the browser never calls the API.
+The API reads `PORT`, `HOST`, `LOG_LEVEL` and `DATABASE_URL` (required) from the environment and refuses to start if any of them is invalid. Dish photos need the `S3_*` object storage settings, also required: see [docs/object-storage.md](docs/object-storage.md). See [`apps/api/.env.example`](apps/api/.env.example). The frontend reads `API_URL` (see [`apps/whats-for-dinner/.env.example`](apps/whats-for-dinner/.env.example)). In dev it defaults to the local API, and the production server refuses to start without it. Only its server code reads it: the browser never calls the API.
 
 See [`packages/db`](packages/db/README.md) for the migration workflow.
 
@@ -69,7 +69,7 @@ pnpm typecheck && pnpm lint && pnpm test
 | `pnpm test` | Every test. CI runs this one. | Yes |
 | `pnpm test:unit` | Every test except `*.db.test.ts` | No |
 
-A test file that needs PostgreSQL ends in `.db.test.ts`. These tests start their own disposable PostgreSQL through Testcontainers ([`packages/db/src/testing.ts`](packages/db/src/testing.ts)), so they don't touch the compose database. Repositories and migrations are tested against real PostgreSQL, not mocks (playbook ADR 0013). Use `pnpm test:unit` for a quick run without Docker, and `pnpm test` before opening a PR.
+A test file that needs Docker ends in `.db.test.ts`. These tests start their own disposable PostgreSQL, and SeaweedFS for object storage, through Testcontainers ([`packages/db/src/testing.ts`](packages/db/src/testing.ts), [`packages/storage/src/testing.ts`](packages/storage/src/testing.ts)), so they don't touch the compose services. Repositories and migrations are tested against real PostgreSQL, not mocks (playbook ADR 0013). Use `pnpm test:unit` for a quick run without Docker, and `pnpm test` before opening a PR.
 
 ## Engineering decisions
 

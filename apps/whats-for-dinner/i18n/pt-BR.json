@@ -159,6 +159,12 @@
     "It leaves the dish list and planning. Past days still show it, and its scores are kept. This can't be undone.": "Ele sai da lista de pratos e do planejamento. Os dias passados continuam mostrando o prato, e as notas ficam guardadas. Não dá para desfazer.",
     "Change photo": "Trocar foto",
     "Add photo": "Adicionar foto",
-    "Photos are saved from a later version.": "As fotos serão salvas numa próxima versão."
+    "The dish was saved, but not its photo": "O prato foi salvo, mas a foto não",
+    "This photo is over $1. Choose a smaller one.": "Esta foto tem mais de $1. Escolha uma menor.",
+    "This file isn't a photo the app can read. Use a JPEG, PNG, WebP or HEIC photo.": "Este arquivo não é uma foto que o app consegue ler. Use uma foto JPEG, PNG, WebP ou HEIC.",
+    "Couldn't save the photo. Please try again in a moment.": "Não deu para salvar a foto. Tente de novo daqui a pouco.",
+    "This browser can't preview this photo. It's still saved with the dish.": "Este navegador não mostra a prévia desta foto. Ela será salva com o prato mesmo assim.",
+    "JPEG, PNG, WebP or HEIC, up to $1.": "JPEG, PNG, WebP ou HEIC, até $1.",
+    "Remove photo": "Remover foto"
   }
 }

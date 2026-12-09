@@ -7,6 +7,7 @@ import { startTestDatabase } from "@shared-apps/db/testing";
 import type { TestDatabase } from "@shared-apps/db/testing";
 import { createDishes } from "@shared-apps/dishes";
 import { createMembership } from "@shared-apps/membership";
+import { unusedStorage } from "@shared-apps/storage/testing";
 import { buildApp } from "../src/app.ts";
 import type { Config } from "../src/config.ts";
 import { createAppRouter } from "../src/router.ts";
@@ -28,6 +29,15 @@ const config: Config = {
     allowedEmails: ["ana@example.com", "bruno@example.com"],
     trustedOrigins: [WEB],
     cookieDomain: undefined,
+  },
+  // Never reached: these tests store no photos.
+  storage: {
+    endpoint: "http://unused.invalid",
+    region: "unused",
+    bucket: "unused",
+    accessKeyId: "unused",
+    secretAccessKey: "unused",
+    forcePathStyle: true,
   },
   whatsForDinner: { timeZone: "America/Sao_Paulo" },
 };
@@ -59,7 +69,13 @@ beforeAll(async () => {
     auth: createAuth(database.db, config.auth),
     membership: createMembership(database.db),
     router: createAppRouter(
-      testModules({ dishes: createDishes(database.db, config.whatsForDinner) }),
+      testModules({
+        dishes: createDishes(database.db, {
+          ...config.whatsForDinner,
+          photos: unusedStorage,
+          log: { error: () => undefined },
+        }),
+      }),
     ),
   });
   await app.ready();

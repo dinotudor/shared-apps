@@ -15,5 +15,11 @@ export type {
   NewDish,
   NewIngredient,
 } from "./model.ts";
-export { DishNotFoundError, UnknownIngredientError } from "./errors.ts";
+export {
+  DishNotFoundError,
+  PhotoTooLargeError,
+  UnknownIngredientError,
+  UnsupportedPhotoError,
+} from "./errors.ts";
+export { MAX_PHOTO_BYTES } from "./photo.ts";
 export { dishesRouter } from "./router.ts";

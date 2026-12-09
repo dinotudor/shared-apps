@@ -10,10 +10,12 @@
   min-height: 44px;
 }
 
+/* 4:3, the shape of a phone photo taken sideways: those show whole, and an upright one
+   keeps its middle. The Edit screen's preview has the same shape (PhotoPicker). */
 .photo {
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--wfd-radius-xl);
   background: var(--wfd-sunken);

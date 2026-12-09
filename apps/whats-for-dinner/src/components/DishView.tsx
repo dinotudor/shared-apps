@@ -225,14 +225,17 @@ const Dish = component$<{ dish: DishDetail } & Omit<DishViewProps, "page">>(
           </AnyLink>
         </div>
 
-        {/* Decorative: the heading says which dish this is. */}
-        <div class={styles.photo} aria-hidden="true">
-          {dish.photoUrl ? (
-            <img src={dish.photoUrl} alt="" width={640} height={360} />
-          ) : (
+        {dish.photoUrl ? (
+          <div class={styles.photo}>
+            {/* Not lazy: it is the first thing on the screen. */}
+            <img src={dish.photoUrl} alt={dish.name} width={640} height={480} />
+          </div>
+        ) : (
+          // Decorative: says only that there is no photo yet.
+          <div class={styles.photo} aria-hidden="true">
             <Icon name="image" />
-          )}
-        </div>
+          </div>
+        )}
 
         <div>
           <h1 class={styles.name}>{dish.name}</h1>

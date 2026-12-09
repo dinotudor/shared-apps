@@ -11,6 +11,11 @@ const required = {
   GOOGLE_CLIENT_SECRET: "client-secret",
   AUTH_ALLOWED_EMAILS: "ana@example.com, bruno@example.com",
   AUTH_TRUSTED_ORIGINS: "http://localhost:5173",
+  S3_ENDPOINT: "http://127.0.0.1:8333",
+  S3_REGION: "us-east-1",
+  S3_BUCKET: "dish-photos",
+  S3_ACCESS_KEY_ID: "access-key",
+  S3_SECRET_ACCESS_KEY: "secret-access-key",
 };
 const auth = {
   secret: SECRET,
@@ -19,6 +24,14 @@ const auth = {
   allowedEmails: ["ana@example.com", "bruno@example.com"],
   trustedOrigins: ["http://localhost:5173"],
   cookieDomain: undefined,
+};
+const storage = {
+  endpoint: "http://127.0.0.1:8333",
+  region: "us-east-1",
+  bucket: "dish-photos",
+  accessKeyId: "access-key",
+  secretAccessKey: "secret-access-key",
+  forcePathStyle: false,
 };
 
 describe("parseConfig", () => {
@@ -30,6 +43,7 @@ describe("parseConfig", () => {
       logFormat: "json",
       databaseUrl: DATABASE_URL,
       auth,
+      storage,
       whatsForDinner: { timeZone: "America/Sao_Paulo" },
     });
   });
@@ -49,6 +63,7 @@ describe("parseConfig", () => {
         logFormat: "json",
         databaseUrl: DATABASE_URL,
         auth,
+        storage,
         whatsForDinner: { timeZone: "America/Sao_Paulo" },
       },
     );
@@ -88,6 +103,8 @@ describe("parseConfig", () => {
     // An origin is scheme, host and port. A path would never match a request's origin.
     ["AUTH_TRUSTED_ORIGINS", "http://localhost:5173/secret"],
     ["AUTH_COOKIE_DOMAIN", "https://example.com/secret"],
+    ["S3_ENDPOINT", "storage.example.com/secret"],
+    ["S3_FORCE_PATH_STYLE", "secret-yes"],
   ])("rejects an invalid %s, naming the variable but not its value", (key, value) => {
     const parse = () => parseConfig({ ...required, [key]: value });
 
@@ -123,5 +140,18 @@ describe("parseConfig", () => {
 
   it("rejects an empty HOST instead of falling back to the default", () => {
     expect(() => parseConfig({ ...required, HOST: "" })).toThrow(ConfigError);
+  });
+
+  it("reads an S3-compatible service's endpoint and path-style URLs", () => {
+    const config = parseConfig({
+      ...required,
+      S3_ENDPOINT: "https://objects.example.com",
+      S3_FORCE_PATH_STYLE: "true",
+    });
+
+    expect(config.storage).toMatchObject({
+      endpoint: "https://objects.example.com",
+      forcePathStyle: true,
+    });
   });
 });

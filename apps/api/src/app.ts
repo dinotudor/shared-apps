@@ -11,6 +11,13 @@ import type { Membership } from "@shared-apps/membership";
 import { registerAuthRoute, toHeaders } from "./authRoute.ts";
 import type { Config } from "./config.ts";
 
+/**
+ * The largest multipart body tRPC reads, such as a dish photo's form: room for a 5 MB
+ * photo and the form around it, so the module can answer "too large" itself up to there.
+ * Past it, tRPC stops reading and answers 413. JSON bodies keep Fastify's 1 MiB limit.
+ */
+const TRPC_MAX_BODY_BYTES = 6 * 1024 * 1024;
+
 /** A request's path, without its query string. */
 const pathOf = (request: FastifyRequest) => request.url.split("?")[0];
 
@@ -111,6 +118,7 @@ export const buildApp = (
 
   const trpcOptions: FastifyTRPCPluginOptions<AnyTRPCRouter>["trpcOptions"] = {
     router,
+    maxBodySize: TRPC_MAX_BODY_BYTES,
     // Every call verifies its session against PostgreSQL (playbook ADR 0008): the API
     // trusts the cookie, never the frontend's word about who is signed in.
     createContext: async ({ req, res }): Promise<Context> => {

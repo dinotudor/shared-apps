@@ -34,7 +34,7 @@ export type DishListItem = {
   name: string;
   /** Null until #22 adds ratings to the API. */
   ratings: DishRatings | null;
-  /** Null until #23 adds photos, and for a dish without one. */
+  /** The Dish photo's square thumbnail; null for a dish without one. */
   photoUrl: string | null;
 };
 
@@ -62,7 +62,7 @@ export type DishDetail = {
   name: string;
   /** The name of the member who saved the dish; null once they are no longer a member. */
   createdBy: string | null;
-  /** Null until #23 adds photos, and for a dish without one. */
+  /** The Dish photo at web size; null for a dish without one. */
   photoUrl: string | null;
   ingredients: { id: string; name: string; quantity: string | null }[];
   instructions: string;

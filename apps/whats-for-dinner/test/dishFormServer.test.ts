@@ -10,6 +10,8 @@ type Procedures = {
   create?: (input: unknown) => Promise<unknown>;
   update?: (input: unknown) => Promise<unknown>;
   delete?: (input: unknown) => Promise<unknown>;
+  setPhoto?: (input: unknown) => Promise<unknown>;
+  removePhoto?: (input: unknown) => Promise<unknown>;
 };
 
 const unused = () => Promise.reject(new Error("not called in this test"));
@@ -22,6 +24,8 @@ const clientWith = (procedures: Procedures) =>
       create: { mutate: procedures.create ?? unused },
       update: { mutate: procedures.update ?? unused },
       delete: { mutate: procedures.delete ?? unused },
+      setPhoto: { mutate: procedures.setPhoto ?? unused },
+      removePhoto: { mutate: procedures.removePhoto ?? unused },
     },
   }) as unknown as Pick<ApiClient, "dishes">;
 
@@ -134,6 +138,146 @@ describe("saveDish: editing a dish", () => {
   });
 });
 
+/** A file as the photo input posts it. A browser posts an empty one when none was picked. */
+const photoFile = (bytes: number, name = "photo.jpg") =>
+  new File([new Uint8Array(bytes)], name, {
+    type: bytes ? "image/jpeg" : "application/octet-stream",
+  });
+
+/** What `setPhoto` was sent: the form's dish id and file. */
+const sentPhoto = (setPhoto: ReturnType<typeof vi.fn>) => {
+  const [form] = setPhoto.mock.calls[0] as [FormData];
+  return { dishId: form.get("dishId"), photo: form.get("photo") };
+};
+
+const MB = 1024 * 1024;
+
+describe("saveDish: the dish's photo", () => {
+  it("sends the picked photo for the new dish, once it is created", async () => {
+    const photo = photoFile(1000);
+    const setPhoto = vi.fn(() => Promise.resolve());
+
+    const outcome = await saveDish(
+      clientWith({ create: () => Promise.resolve({ id: DISH_ID }), setPhoto }),
+      null,
+      { ...moqueca, photo },
+      vi.fn(),
+    );
+
+    expect(sentPhoto(setPhoto)).toEqual({ dishId: DISH_ID, photo });
+    expect(outcome).toEqual({ ok: true, redirectTo: "/dishes/?sort=recent" });
+  });
+
+  it("sends the picked photo for an edited dish", async () => {
+    const setPhoto = vi.fn(() => Promise.resolve());
+
+    await saveDish(
+      clientWith({ update: () => Promise.resolve(), setPhoto }),
+      DISH_ID,
+      { ...moqueca, photo: photoFile(1000) },
+      vi.fn(),
+    );
+
+    expect(sentPhoto(setPhoto)).toMatchObject({ dishId: DISH_ID });
+  });
+
+  it("leaves the photo alone when none was picked", async () => {
+    const outcome = await saveDish(
+      clientWith({ update: () => Promise.resolve() }),
+      DISH_ID,
+      { ...moqueca, photo: photoFile(0, "") },
+      vi.fn(),
+    );
+
+    expect(outcome).toEqual({ ok: true, redirectTo: `/dishes/${DISH_ID}/` });
+  });
+
+  it("removes the photo when Remove photo is ticked", async () => {
+    const removePhoto = vi.fn(() => Promise.resolve());
+
+    await saveDish(
+      clientWith({ update: () => Promise.resolve(), removePhoto }),
+      DISH_ID,
+      { ...moqueca, removePhoto: "on" },
+      vi.fn(),
+    );
+
+    expect(removePhoto).toHaveBeenCalledExactlyOnceWith({ dishId: DISH_ID });
+  });
+
+  it("refuses a photo over 5 MB before saving anything, keeping what was typed", async () => {
+    const create = vi.fn(() => Promise.resolve({ id: DISH_ID }));
+
+    const outcome = await saveDish(
+      clientWith({ create }),
+      null,
+      { ...moqueca, photo: photoFile(5 * MB + 1) },
+      vi.fn(),
+    );
+
+    expect(create).not.toHaveBeenCalled();
+    expect(outcome).toMatchObject({
+      ok: false,
+      values: { name: "Moqueca" },
+      errors: { photo: "tooLarge" },
+      failure: null,
+    });
+  });
+
+  it("accepts a photo of exactly 5 MB", async () => {
+    const setPhoto = vi.fn(() => Promise.resolve());
+
+    const outcome = await saveDish(
+      clientWith({ update: () => Promise.resolve(), setPhoto }),
+      DISH_ID,
+      { ...moqueca, photo: photoFile(5 * MB) },
+      vi.fn(),
+    );
+
+    expect(setPhoto).toHaveBeenCalledOnce();
+    expect(outcome).toMatchObject({ ok: true });
+  });
+
+  it.each([
+    ["unsupported_photo", "unsupported"],
+    ["photo_too_large", "tooLarge"],
+  ])(
+    "keeps the saved dish and goes to its Edit screen to say why the photo wasn't saved (%s)",
+    async (domainCode, reason) => {
+      const report = vi.fn();
+
+      const outcome = await saveDish(
+        clientWith({
+          create: () => Promise.resolve({ id: DISH_ID }),
+          setPhoto: () => Promise.reject(apiError("BAD_REQUEST", domainCode)),
+        }),
+        null,
+        { ...moqueca, photo: photoFile(1000) },
+        report,
+      );
+
+      // The new dish exists now: going back to New dish would create it twice.
+      expect(outcome).toEqual({ ok: true, redirectTo: `/dishes/${DISH_ID}/edit/?photo=${reason}` });
+      expect(report).not.toHaveBeenCalled();
+    },
+  );
+
+  it("reports a photo the API failed to save, and says so on the Edit screen", async () => {
+    const error = new Error("connection refused");
+    const report = vi.fn();
+
+    const outcome = await saveDish(
+      clientWith({ update: () => Promise.resolve(), setPhoto: () => Promise.reject(error) }),
+      DISH_ID,
+      { ...moqueca, photo: photoFile(1000) },
+      report,
+    );
+
+    expect(report).toHaveBeenCalledExactlyOnceWith(error);
+    expect(outcome).toEqual({ ok: true, redirectTo: `/dishes/${DISH_ID}/edit/?photo=failed` });
+  });
+});
+
 describe("deleteDish", () => {
   it("deletes the dish and goes to the dishes", async () => {
     const remove = vi.fn(() => Promise.resolve());
@@ -176,6 +320,7 @@ describe("loadDishForm (edit page loader)", () => {
         id: DISH_ID,
         name: "Moqueca",
         instructions: "Cozinhe.",
+        photoUrl: "https://storage.example.com/dishes/a/full.webp?X-Amz-Signature=abc",
         ingredients: [
           { id: PEIXE_ID, name: "Peixe", quantity: "1 kg" },
           { id: "c3d1", name: "Coentro", quantity: null },
@@ -191,7 +336,7 @@ describe("loadDishForm (edit page loader)", () => {
       dish: {
         id: DISH_ID,
         name: "Moqueca",
-        photoUrl: null,
+        photoUrl: "https://storage.example.com/dishes/a/full.webp?X-Amz-Signature=abc",
         values: {
           name: "Moqueca",
           instructions: "Cozinhe.",
