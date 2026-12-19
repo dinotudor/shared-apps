@@ -34,7 +34,7 @@
     "@types/node": "^26.6.6",
     "@vitest/ui": "catalog:",
     "eslint": "^10.14.0",
-    "eslint-plugin-qwik": "2.0.0-rc.5",
+    "eslint-plugin-qwik": "2.0.0-rc.6",
     "globals": "^17.14.0",
     "prettier": "^3.9.10",
     "typescript": "catalog:",
